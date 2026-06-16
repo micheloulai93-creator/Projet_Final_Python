@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#2D6A4F">
     <title>COFINANCE CI — {% block title %}Plateforme{% endblock %}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,23 +216,25 @@
             gap: 12px;
             padding: 24px 20px;
             border-bottom: 1px solid var(--border);
+            position: relative;
         }
         .logo-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
             border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 18px;
+            font-size: 20px;
             font-weight: 700;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.2);
         }
         .sidebar-brand-text {
             font-weight: 700;
-            font-size: 14px;
+            font-size: 15px;
             color: var(--text);
             letter-spacing: -0.3px;
             line-height: 1.2;
@@ -241,6 +243,7 @@
             font-size: 9px;
             color: var(--text-light);
             margin-top: 2px;
+            font-weight: 500;
         }
 
         /* Navigation */
@@ -272,14 +275,29 @@
             font-weight: 500;
             transition: var(--transition);
             margin-bottom: 2px;
+            position: relative;
         }
         .nav-link:hover {
             background: var(--gray-50);
             color: var(--text);
         }
+        .nav-link:hover .nav-icon {
+            color: var(--primary);
+        }
         .nav-link.active {
             background: var(--primary-soft);
             color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
         }
         .nav-link.active .nav-icon {
             color: var(--primary);
@@ -288,6 +306,8 @@
             width: 24px;
             font-size: 18px;
             flex-shrink: 0;
+            color: var(--text-light);
+            transition: var(--transition);
         }
         .nav-label {
             flex: 1;
@@ -297,16 +317,18 @@
             color: white;
             font-size: 10px;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 8px;
             border-radius: 20px;
             min-width: 18px;
             text-align: center;
         }
         .nav-badge.warning {
             background: var(--warning);
+            color: white;
         }
         .nav-badge.danger {
             background: var(--danger);
+            color: white;
         }
 
         /* Footer */
@@ -335,6 +357,13 @@
         }
         .logout-link:hover {
             background: var(--danger-soft);
+            color: var(--danger);
+        }
+        .logout-link i {
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        .logout-link:hover i {
             color: var(--danger);
         }
 
@@ -481,6 +510,9 @@
             border-radius: var(--radius-xl);
             transition: var(--transition);
         }
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -499,8 +531,8 @@
             color: white;
         }
         .btn-primary:hover {
-            background: var(--primary-light);
-            transform: translateY(-1px);
+            background: var(--primary-dark);
+            transform: translateY(-2px);
             box-shadow: var(--shadow-md);
         }
         .btn-outline {
@@ -619,7 +651,7 @@
 
     <div class="sidebar-brand">
         <div class="logo-icon">
-            <i class="ti ti-shield-check"></i>
+            <i class="ti ti-building-bank"></i>
         </div>
         <div class="sidebar-brand-text">
             COFINANCE CI
@@ -638,6 +670,10 @@
             <a href="{% url 'demande_credit' %}" class="nav-link {% if request.resolver_match.url_name == 'demande_credit' %}active{% endif %}">
                 <i class="nav-icon ti ti-credit-card"></i>
                 <span class="nav-label">Demande de crédit</span>
+            </a>
+            <a href="{% url 'mes_demandes_credit' %}" class="nav-link">
+                <i class="nav-icon ti ti-files"></i>
+                <span class="nav-label">Mes demandes</span>
             </a>
             <a href="{% url 'mes_assurances' %}" class="nav-link {% if request.resolver_match.url_name == 'mes_assurances' %}active{% endif %}">
                 <i class="nav-icon ti ti-shield"></i>
@@ -883,7 +919,10 @@
         const role = '{{ user.role }}';
         if (role !== 'agent') return;
         fetch('/api/dashboard/agent/stats/')
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('API non disponible');
+                return res.json();
+            })
             .then(data => {
                 const db = document.getElementById('demandesBadge');
                 const rb = document.getElementById('remboursementsBadge');
@@ -901,7 +940,7 @@
                     mb.style.display = data.messages_non_lus > 0 ? 'inline-block' : 'none';
                 }
             })
-            .catch(err => console.error(err));
+            .catch(err => console.error('Erreur API stats:', err));
     }
 
     document.addEventListener('DOMContentLoaded', () => {

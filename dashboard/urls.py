@@ -15,7 +15,7 @@ urlpatterns = [
     path('agent/remboursements/', views.agent_remboursements, name='agent_remboursements'),
     path('agent/assurances/', views.agent_assurances, name='agent_assurances'),
     path('agent/clients/', views.agent_clients, name='agent_clients'),
-    path('agent/clients/<int:client_id>/historique/', views.client_historique, name='client_historique'),
+    path('agent/clients/<int:client_id>/historique/', views.agent_client_historique, name='client_historique'),
     
     # Export Excel
     path('export/demandes/', views.export_demandes_excel, name='export_demandes'),

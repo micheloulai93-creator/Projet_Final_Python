@@ -1,4 +1,4 @@
-{% extends 'base_agent.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Clients - COFINANCE CI{% endblock %}
@@ -6,53 +6,115 @@
 
 {% block extra_css %}
 <style>
-    .stats-row {
-        display: flex;
-        gap: 20px;
+    .page-header-modern {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: var(--radius-xl);
+        padding: 28px 32px;
         margin-bottom: 28px;
-        flex-wrap: wrap;
+        color: white;
+        position: relative;
+        overflow: hidden;
     }
-    .stat-box {
-        flex: 1;
-        min-width: 180px;
+    .page-header-modern::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .page-header-modern::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 20%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+    }
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .page-header-left h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .page-header-left h1 i { font-size: 28px; }
+    .page-header-left p { font-size: 14px; opacity: 0.85; }
+
+    .stats-modern {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .stats-modern { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .stats-modern { grid-template-columns: 1fr; } }
+
+    .stat-modern-card {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: var(--radius-xl);
-        padding: 20px;
-        transition: all 0.2s ease;
+        border-radius: var(--radius-lg);
+        padding: 16px 18px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
     }
-    .stat-box:hover {
+    .stat-modern-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--primary);
+    }
+    .stat-modern-card:hover {
         transform: translateY(-3px);
         box-shadow: var(--shadow-md);
     }
-    .stat-box-header {
+    .stat-modern-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 6px;
     }
-    .stat-box-icon {
-        width: 48px;
-        height: 48px;
+    .stat-modern-icon {
+        width: 38px;
+        height: 38px;
         background: var(--primary-soft);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
+        font-size: 18px;
         color: var(--primary);
     }
-    .stat-box-value {
-        font-size: 32px;
+    .stat-modern-value {
+        font-size: 26px;
         font-weight: 800;
         color: var(--text);
-        line-height: 1.2;
+        line-height: 1.1;
     }
-    .stat-box-label {
-        font-size: 13px;
+    .stat-modern-label {
+        font-size: 12px;
         color: var(--text-light);
-        margin-top: 6px;
+        margin-top: 2px;
     }
+
     .toolbar {
         background: var(--card);
         border: 1px solid var(--border);
@@ -76,10 +138,7 @@
         border-radius: var(--radius-md);
         padding: 8px 14px;
     }
-    .search-box i {
-        color: var(--text-light);
-        font-size: 16px;
-    }
+    .search-box i { color: var(--text-light); font-size: 16px; }
     .search-box input {
         flex: 1;
         border: none;
@@ -102,23 +161,26 @@
         color: var(--text);
         cursor: pointer;
     }
-    .btn-primary {
-        background: var(--primary);
-        color: white;
-        border: none;
-        padding: 8px 18px;
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        padding: 8px 16px;
         border-radius: var(--radius-md);
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
         cursor: pointer;
         transition: all 0.2s;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        color: var(--text);
     }
-    .btn-primary:hover {
-        background: var(--primary-dark);
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
     }
+
     .table-container {
         overflow-x: auto;
         border-radius: var(--radius-xl);
@@ -131,29 +193,25 @@
         min-width: 800px;
     }
     .data-table th {
-        padding: 14px 18px;
+        padding: 12px 16px;
         text-align: left;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
         color: var(--text-light);
         border-bottom: 1px solid var(--border);
         background: var(--gray-50);
     }
     .data-table td {
-        padding: 14px 18px;
+        padding: 12px 16px;
         font-size: 13px;
         color: var(--text);
         border-bottom: 1px solid var(--border);
     }
-    .data-table tr:last-child td {
-        border-bottom: none;
-    }
-    .data-table tr:hover td {
-        background: var(--gray-50);
-    }
-    .client-avatar {
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--gray-50); }
+
+    .client-avatar-sm {
         width: 36px;
         height: 36px;
         background: var(--primary);
@@ -164,7 +222,19 @@
         font-size: 14px;
         color: white;
     }
-    .btn-outline {
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .status-active { background: var(--success-soft); color: var(--success); }
+    .status-inactive { background: var(--gray-100); color: var(--text-light); }
+
+    .btn-outline-sm {
         padding: 6px 12px;
         border-radius: var(--radius-md);
         font-size: 12px;
@@ -177,56 +247,82 @@
         align-items: center;
         gap: 5px;
         cursor: pointer;
+        transition: all 0.2s;
     }
-    .btn-outline:hover {
+    .btn-outline-sm:hover {
         border-color: var(--primary);
         color: var(--primary);
         background: var(--primary-soft);
     }
-    .action-group {
-        display: flex;
-        gap: 8px;
-    }
+    .action-group { display: flex; gap: 8px; }
     .empty-state {
         text-align: center;
         padding: 50px 24px;
         color: var(--text-light);
     }
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 16px;
+        background: var(--gray-100);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: var(--text-light);
+    }
 </style>
 {% endblock %}
 
-{% block agent_content %}
-<div class="stats-row">
-    <div class="stat-box">
-        <div class="stat-box-header">
-            <div class="stat-box-icon"><i class="ti ti-users"></i></div>
+{% block content %}
+
+<!-- En-tête moderne -->
+<div class="page-header-modern">
+    <div class="page-header-content">
+        <div class="page-header-left">
+            <h1>
+                <i class="ti ti-users"></i>
+                Clients
+            </h1>
+            <p><i class="ti ti-user-check"></i> Consultez et gérez les clients • <strong>{{ clients|length }}</strong> client(s)</p>
         </div>
-        <div class="stat-box-value">{{ stats.total_clients|default:0 }}</div>
-        <div class="stat-box-label">Total clients</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-box-header">
-            <div class="stat-box-icon"><i class="ti ti-credit-card"></i></div>
-        </div>
-        <div class="stat-box-value">{{ stats.clients_actifs|default:0 }}</div>
-        <div class="stat-box-label">Clients actifs</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-box-header">
-            <div class="stat-box-icon"><i class="ti ti-calendar"></i></div>
-        </div>
-        <div class="stat-box-value">{{ stats.nouveaux_mois|default:0 }}</div>
-        <div class="stat-box-label">Nouveaux ce mois</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-box-header">
-            <div class="stat-box-icon"><i class="ti ti-building"></i></div>
-        </div>
-        <div class="stat-box-value">{{ stats.total_regions|default:0 }}</div>
-        <div class="stat-box-label">Régions couvertes</div>
     </div>
 </div>
 
+<!-- Statistiques -->
+<div class="stats-modern">
+    <div class="stat-modern-card">
+        <div class="stat-modern-header">
+            <div class="stat-modern-icon"><i class="ti ti-users"></i></div>
+        </div>
+        <div class="stat-modern-value">{{ stats.total_clients|default:0 }}</div>
+        <div class="stat-modern-label">Total clients</div>
+    </div>
+    <div class="stat-modern-card">
+        <div class="stat-modern-header">
+            <div class="stat-modern-icon"><i class="ti ti-user-check"></i></div>
+        </div>
+        <div class="stat-modern-value">{{ stats.clients_actifs|default:0 }}</div>
+        <div class="stat-modern-label">Clients actifs</div>
+    </div>
+    <div class="stat-modern-card">
+        <div class="stat-modern-header">
+            <div class="stat-modern-icon"><i class="ti ti-calendar-plus"></i></div>
+        </div>
+        <div class="stat-modern-value">{{ stats.nouveaux_mois|default:0 }}</div>
+        <div class="stat-modern-label">Nouveaux ce mois</div>
+    </div>
+    <div class="stat-modern-card">
+        <div class="stat-modern-header">
+            <div class="stat-modern-icon"><i class="ti ti-map-pin"></i></div>
+        </div>
+        <div class="stat-modern-value">{{ stats.total_regions|default:0 }}</div>
+        <div class="stat-modern-label">Régions couvertes</div>
+    </div>
+</div>
+
+<!-- Barre d'outils -->
 <div class="toolbar">
     <div class="search-box">
         <i class="ti ti-search"></i>
@@ -239,12 +335,13 @@
             <option value="{{ region }}">{{ region }}</option>
             {% endfor %}
         </select>
-        <button class="btn-primary" onclick="filtrerClients()">
+        <button class="btn-outline" onclick="filtrerClients()">
             <i class="ti ti-filter"></i> Filtrer
         </button>
     </div>
 </div>
 
+<!-- Tableau -->
 <div class="table-container">
     <table class="data-table">
         <thead>
@@ -259,10 +356,13 @@
         </thead>
         <tbody>
             {% for client in clients %}
-            <tr data-region="{{ client.region|default:'Abidjan' }}" data-name="{{ client.first_name }} {{ client.last_name }}" data-email="{{ client.email }}" data-phone="{{ client.telephone }}">
+            <tr data-region="{{ client.region|default:'Abidjan' }}" 
+                data-name="{{ client.first_name }} {{ client.last_name }}" 
+                data-email="{{ client.email }}" 
+                data-phone="{{ client.telephone }}">
                 <td>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div class="client-avatar">
+                        <div class="client-avatar-sm">
                             {{ client.first_name|first|upper }}{{ client.last_name|first|upper }}
                         </div>
                         <strong>{{ client.first_name }} {{ client.last_name }}</strong>
@@ -270,17 +370,27 @@
                 </td>
                 <td>{{ client.email }}</td>
                 <td>{{ client.telephone|default:"-" }}</td>
-                <td><span class="status-badge status-paid">{{ client.region|default:"Abidjan" }}</span></td>
+                <td><span class="status-badge status-active">{{ client.region|default:"Abidjan" }}</span></td>
                 <td>{{ client.date_joined|date:"d/m/Y" }}</td>
                 <td>
                     <div class="action-group">
-                        <a href="{% url 'chat_support' %}" class="btn-outline"><i class="ti ti-message"></i> Contacter</a>
-                        <button class="btn-outline" onclick="voirHistorique({{ client.id }})"><i class="ti ti-history"></i> Historique</button>
+                        <a href="{% url 'chat_support' %}" class="btn-outline-sm">
+                            <i class="ti ti-message"></i> Contacter
+                        </a>
+                        <button class="btn-outline-sm" onclick="voirHistorique({{ client.id }})">
+                            <i class="ti ti-history"></i> Historique
+                        </button>
                     </div>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="6" class="empty-state">Aucun client trouvé</td></tr>
+            <tr>
+                <td colspan="6" class="empty-state">
+                    <div class="empty-icon"><i class="ti ti-user-off"></i></div>
+                    <div style="font-weight: 600; margin-bottom: 5px;">Aucun client</div>
+                    <div style="font-size: 13px; color: var(--text-light);">Aucun client trouvé</div>
+                </td>
+            </tr>
             {% endfor %}
         </tbody>
     </table>
@@ -288,33 +398,39 @@
 
 <script>
 function filtrerClients() {
-    var search = document.getElementById('searchClient').value.toLowerCase();
-    var region = document.getElementById('regionFilter').value;
-    document.querySelectorAll('.data-table tbody tr').forEach(function(row) {
+    const search = document.getElementById('searchClient').value.toLowerCase();
+    const region = document.getElementById('regionFilter').value;
+    document.querySelectorAll('.data-table tbody tr').forEach(row => {
         if (row.querySelector('.empty-state')) return;
-        var show = true;
-        var name = row.getAttribute('data-name');
-        var email = row.getAttribute('data-email');
-        var phone = row.getAttribute('data-phone');
-        var rowRegion = row.getAttribute('data-region');
-        if (name) name = name.toLowerCase();
-        if (email) email = email.toLowerCase();
-        if (phone) phone = phone.toLowerCase();
-        var matchSearch = true;
+        let show = true;
+        const name = row.getAttribute('data-name')?.toLowerCase() || '';
+        const email = row.getAttribute('data-email')?.toLowerCase() || '';
+        const phone = row.getAttribute('data-phone')?.toLowerCase() || '';
+        const rowRegion = row.getAttribute('data-region');
+        let matchSearch = true;
         if (search) {
-            matchSearch = (name && name.indexOf(search) !== -1) ||
-                          (email && email.indexOf(search) !== -1) ||
-                          (phone && phone.indexOf(search) !== -1);
+            matchSearch = name.includes(search) || email.includes(search) || phone.includes(search);
         }
         if (search && !matchSearch) show = false;
         if (region && rowRegion !== region) show = false;
         row.style.display = show ? '' : 'none';
     });
 }
+
 function voirHistorique(clientId) {
-    window.location.href = '/credits/agent/clients/' + clientId + '/historique/';
+    window.location.href = `/agent/clients/${clientId}/historique/`;
 }
+
 document.getElementById('searchClient').addEventListener('keyup', filtrerClients);
 document.getElementById('regionFilter').addEventListener('change', filtrerClients);
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
 </script>
 {% endblock %}

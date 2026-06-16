@@ -35,7 +35,7 @@ urlpatterns = [
     # ==================== DOCUMENTATION API ====================
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),  # ← AJOUT
+    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
     
     # ==================== TEMPLATES CLIENTS ====================
     path('', login_required(dashboard_views.dashboard_client), name='accueil'),
@@ -64,7 +64,7 @@ urlpatterns = [
     path('agent/remboursements/', login_required(dashboard_views.agent_remboursements), name='agent_remboursements'),
     path('agent/assurances/', login_required(dashboard_views.agent_assurances), name='agent_assurances'),
     path('agent/clients/', login_required(dashboard_views.agent_clients), name='agent_clients'),
-    path('agent/clients/<int:client_id>/historique/', login_required(dashboard_views.client_historique), name='client_historique'),
+    path('agent/clients/<int:client_id>/historique/', login_required(dashboard_views.agent_client_historique), name='client_historique'),  # ← CORRIGÉ
     
     # Export Excel
     path('export/demandes/', login_required(dashboard_views.export_demandes_excel), name='export_demandes'),

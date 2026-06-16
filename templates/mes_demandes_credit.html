@@ -6,17 +6,105 @@
 
 {% block extra_css %}
 <style>
+    /* ==================== EN-TÊTE MODERNE ==================== */
+    .page-header-modern {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: var(--radius-xl);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header-modern::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .page-header-modern::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 20%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+    }
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .page-header-left h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .page-header-left h1 i {
+        font-size: 28px;
+    }
+    .page-header-left p {
+        font-size: 14px;
+        opacity: 0.85;
+    }
+    .page-header-right {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .btn-white {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.25);
+        color: white;
+        padding: 10px 20px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+    .btn-white:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+    }
+
+    /* ==================== STATISTIQUES COMPACTES ==================== */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 20px;
-        margin-bottom: 32px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
     }
+    @media (max-width: 900px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .stats-grid { grid-template-columns: 1fr; }
+    }
+
     .stat-card {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: var(--radius-xl);
-        padding: 20px;
+        border-radius: var(--radius-lg);
+        padding: 14px 16px;
         transition: var(--transition);
         position: relative;
         overflow: hidden;
@@ -26,171 +114,664 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 4px;
+        width: 3px;
         height: 100%;
         background: var(--primary);
     }
-    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-    .stat-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    .stat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
     .stat-icon {
-        width: 48px; height: 48px; border-radius: var(--radius-lg);
-        display: flex; align-items: center; justify-content: center; font-size: 24px;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
     }
     .stat-icon.primary { background: var(--primary-soft); color: var(--primary); }
     .stat-icon.warning { background: var(--warning-soft); color: var(--warning); }
     .stat-icon.success { background: var(--success-soft); color: var(--success); }
     .stat-icon.danger { background: var(--danger-soft); color: var(--danger); }
-    .stat-value { font-size: 32px; font-weight: 800; color: var(--text); }
-    .stat-label { font-size: 13px; color: var(--text-light); margin-top: 8px; }
-    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.1;
+    }
+    .stat-label {
+        font-size: 11px;
+        color: var(--text-light);
+        margin-top: 2px;
+    }
+
+    /* ==================== FILTRES ==================== */
     .filters-bar {
-        background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
-        padding: 16px 20px; margin-bottom: 24px;
-        display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
     }
     .search-box {
-        display: flex; align-items: center; gap: 8px; background: var(--bg);
-        border: 1px solid var(--border); border-radius: var(--radius-md);
-        padding: 8px 16px; flex: 1; min-width: 200px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 6px 12px;
+        flex: 2;
+        min-width: 180px;
     }
-    .search-box input { background: transparent; border: none; outline: none; font-size: 13px; color: var(--text); width: 100%; }
-    .search-box i { color: var(--text-light); }
+    .search-box input {
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 12px;
+        color: var(--text);
+        width: 100%;
+    }
+    .search-box i {
+        color: var(--text-light);
+        font-size: 16px;
+    }
     .filter-select {
-        background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
-        padding: 8px 32px 8px 16px; font-size: 13px; color: var(--text); cursor: pointer;
+        padding: 6px 12px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 12px;
+        color: var(--text);
+        cursor: pointer;
     }
     .btn-primary {
-        background: var(--primary); color: white; border: none; padding: 10px 20px;
-        border-radius: var(--radius-md); font-size: 13px; font-weight: 600;
-        cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        border-radius: var(--radius-md);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
-    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
-    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    .view-toggle {
+        display: flex;
+        gap: 4px;
+        background: var(--gray-100);
+        border-radius: var(--radius-md);
+        padding: 3px;
+    }
+    .view-btn {
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 12px;
+        transition: var(--transition);
+    }
+    .view-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* ==================== GRILLE DES CARTES ==================== */
     .demandes-grid {
-        display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 18px;
     }
+    @media (max-width: 768px) {
+        .demandes-grid { grid-template-columns: 1fr; }
+    }
+
     .demande-card {
-        background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl);
-        overflow: hidden; transition: var(--transition);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: var(--transition);
     }
-    .demande-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); border-color: var(--primary-light); }
+    .demande-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-light);
+    }
     .demande-header {
-        padding: 16px 20px; border-bottom: 1px solid var(--border);
-        display: flex; justify-content: space-between; background: var(--gray-50);
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--gray-50);
     }
-    .demande-ref { font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-    .demande-date { font-size: 11px; color: var(--text-light); display: flex; align-items: center; gap: 4px; }
-    .demande-body { padding: 20px; }
-    .montant-section { text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-    .montant-label { font-size: 11px; text-transform: uppercase; color: var(--text-light); }
-    .montant-value { font-size: 28px; font-weight: 800; color: var(--primary); }
-    .demande-details { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-    .detail-item { display: flex; flex-direction: column; gap: 4px; }
-    .detail-label { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--text-light); }
-    .detail-value { font-size: 14px; font-weight: 600; color: var(--text); }
-    
-    .badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+    .demande-ref {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .demande-date {
+        font-size: 10px;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .demande-body {
+        padding: 14px 16px;
+    }
+    .montant-section {
+        text-align: center;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 12px;
+    }
+    .montant-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--text-light);
+        letter-spacing: 0.5px;
+    }
+    .montant-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .montant-devise {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-light);
+    }
+    .demande-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .detail-label {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-light);
+        letter-spacing: 0.5px;
+    }
+    .detail-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 600;
+    }
     .badge-success { background: var(--success-soft); color: var(--success); }
     .badge-warning { background: var(--warning-soft); color: var(--warning); }
     .badge-danger { background: var(--danger-soft); color: var(--danger); }
     .badge-primary { background: var(--primary-soft); color: var(--primary); }
-    
-    .demande-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: var(--gray-50); }
-    .btn-sm { flex: 1; padding: 8px; font-size: 12px; border-radius: var(--radius-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
-    .btn-outline-sm { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline-sm:hover { border-color: var(--primary); color: var(--primary); }
-    
-    .table-wrapper { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow-x: auto; display: none; }
+
+    .demande-footer {
+        padding: 10px 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+        background: var(--gray-50);
+    }
+    .btn-sm {
+        flex: 1;
+        padding: 6px 12px;
+        font-size: 11px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .btn-outline-sm {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+    .btn-outline-sm:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    /* ==================== TABLEAU ==================== */
+    .table-wrapper {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow-x: auto;
+        display: none;
+    }
     .table-wrapper.active { display: block; }
-    .data-table { width: 100%; border-collapse: collapse; min-width: 700px; }
-    .data-table th { text-align: left; padding: 14px 16px; font-size: 12px; font-weight: 600; color: var(--text-light); border-bottom: 1px solid var(--border); background: var(--gray-50); }
-    .data-table td { padding: 12px 16px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); }
-    .action-buttons { display: flex; gap: 8px; }
-    .action-btn { padding: 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-light); cursor: pointer; text-decoration: none; }
-    .action-btn:hover { border-color: var(--primary); color: var(--primary); }
-    
-    .view-toggle { display: flex; gap: 6px; background: var(--gray-100); border-radius: var(--radius-md); padding: 4px; }
-    .view-btn { padding: 6px 12px; border-radius: 6px; border: none; background: transparent; cursor: pointer; font-size: 13px; }
-    .view-btn.active { background: var(--primary); color: white; }
-    
-    .pagination { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
-    .page-link { padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; }
-    .page-link.active { background: var(--primary); border-color: var(--primary); color: white; }
-    .empty-state { text-align: center; padding: 60px; background: var(--card); border-radius: var(--radius-xl); }
-    .empty-icon { width: 80px; height: 80px; margin: 0 auto 20px; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--text-light); }
-    
-    @media (max-width: 768px) {
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+    .data-table th {
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-light);
+        border-bottom: 1px solid var(--border);
+        background: var(--gray-50);
+    }
+    .data-table td {
+        padding: 10px 14px;
+        font-size: 13px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+    }
+    .action-buttons {
+        display: flex;
+        gap: 6px;
+    }
+    .action-btn {
+        padding: 4px 8px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        color: var(--text-light);
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .action-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* ==================== PAGINATION ==================== */
+    .pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 20px;
+    }
+    .page-link {
+        padding: 6px 10px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 12px;
+    }
+    .page-link.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    /* ==================== EMPTY STATE ==================== */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        background: var(--card);
+        border-radius: var(--radius-lg);
+    }
+    .empty-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 16px;
+        background: var(--gray-100);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: var(--text-light);
+    }
+
+    @media (max-width: 480px) {
         .demandes-grid { grid-template-columns: 1fr; }
-        .filters-bar { flex-direction: column; }
-        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .filters-bar { flex-direction: column; align-items: stretch; }
+        .stats-grid { grid-template-columns: 1fr 1fr; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="stats-grid">
-    <div class="stat-card"><div class="stat-header"><div class="stat-icon primary"><i class="ti ti-credit-card"></i></div></div><div class="stat-value">{{ total_demandes }}</div><div class="stat-label">Total des demandes</div></div>
-    <div class="stat-card"><div class="stat-header"><div class="stat-icon warning"><i class="ti ti-clock"></i></div></div><div class="stat-value">{{ demandes_encours }}</div><div class="stat-label">En cours</div></div>
-    <div class="stat-card"><div class="stat-header"><div class="stat-icon success"><i class="ti ti-circle-check"></i></div></div><div class="stat-value">{{ demandes_approuvees }}</div><div class="stat-label">Approuvées</div></div>
-    <div class="stat-card"><div class="stat-header"><div class="stat-icon danger"><i class="ti ti-x"></i></div></div><div class="stat-value">{{ demandes_rejetees }}</div><div class="stat-label">Rejetées</div></div>
+
+<!-- ==================== EN-TÊTE MODERNE ==================== -->
+<div class="page-header-modern">
+    <div class="page-header-content">
+        <div class="page-header-left">
+            <h1>
+                <i class="ti ti-files"></i>
+                Mes demandes de crédit
+            </h1>
+            <p><i class="ti ti-credit-card"></i> Suivez l'état de vos demandes • <strong>{{ total_demandes }}</strong> demande(s)</p>
+        </div>
+        <div class="page-header-right">
+            <a href="{% url 'demande_credit' %}" class="btn-white">
+                <i class="ti ti-plus"></i> Nouvelle demande
+            </a>
+        </div>
+    </div>
 </div>
 
+<!-- ==================== STATISTIQUES ==================== -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon primary"><i class="ti ti-files"></i></div>
+        </div>
+        <div class="stat-value">{{ total_demandes|default:0 }}</div>
+        <div class="stat-label">Total demandes</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon warning"><i class="ti ti-clock"></i></div>
+        </div>
+        <div class="stat-value">{{ demandes_encours|default:0 }}</div>
+        <div class="stat-label">En cours</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon success"><i class="ti ti-circle-check"></i></div>
+        </div>
+        <div class="stat-value">{{ demandes_approuvees|default:0 }}</div>
+        <div class="stat-label">Approuvées</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon danger"><i class="ti ti-x"></i></div>
+        </div>
+        <div class="stat-value">{{ demandes_rejetees|default:0 }}</div>
+        <div class="stat-label">Rejetées</div>
+    </div>
+</div>
+
+<!-- ==================== FILTRES ==================== -->
 <div class="filters-bar">
-    <div class="search-box"><i class="ti ti-search"></i><input type="text" id="searchInput" placeholder="Rechercher..."></div>
+    <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher...">
+    </div>
     <select class="filter-select" id="statusFilter">
         <option value="all">Tous les statuts</option>
-        <option value="soumise">En attente</option><option value="en_analyse">En analyse</option>
-        <option value="approuvee">Approuvée</option><option value="decaissee">Décaissée</option>
-        <option value="rejetee">Rejetée</option><option value="remboursee">Remboursée</option>
+        <option value="soumise">En attente</option>
+        <option value="en_analyse">En analyse</option>
+        <option value="approuvee">Approuvée</option>
+        <option value="decaissee">Décaissée</option>
+        <option value="rejetee">Rejetée</option>
+        <option value="remboursee">Remboursée</option>
     </select>
-    <div class="view-toggle"><button class="view-btn active" data-view="grid"><i class="ti ti-layout-grid"></i> Cartes</button><button class="view-btn" data-view="table"><i class="ti ti-table"></i> Tableau</button></div>
-    <a href="{% url 'demande_credit' %}" class="btn-primary"><i class="ti ti-plus"></i> Nouvelle demande</a>
+    <div class="view-toggle">
+        <button class="view-btn active" data-view="grid"><i class="ti ti-layout-grid"></i> Cartes</button>
+        <button class="view-btn" data-view="table"><i class="ti ti-table"></i> Tableau</button>
+    </div>
 </div>
 
+<!-- ==================== VUE CARTES ==================== -->
 <div class="demandes-grid" id="gridView">
     {% for demande in demandes %}
     <div class="demande-card" data-id="{{ demande.id }}" data-status="{{ demande.statut }}">
-        <div class="demande-header"><div class="demande-ref"><i class="ti ti-file-text"></i> {{ demande.reference }}</div><div class="demande-date"><i class="ti ti-calendar"></i> {{ demande.date_soumission|date:"d/m/Y" }}</div></div>
+        <div class="demande-header">
+            <div class="demande-ref">
+                <i class="ti ti-file-text"></i> {{ demande.reference }}
+            </div>
+            <div class="demande-date">
+                <i class="ti ti-calendar"></i> {{ demande.date_soumission|date:"d/m/Y" }}
+            </div>
+        </div>
         <div class="demande-body">
-            <div class="montant-section"><div class="montant-label">Montant demandé</div><div class="montant-value">{{ demande.montant_demande|floatformat:0 }} <span class="montant-devise">FCFA</span></div></div>
+            <div class="montant-section">
+                <div class="montant-label">Montant demandé</div>
+                <div class="montant-value">{{ demande.montant_demande|floatformat:0 }} <span class="montant-devise">FCFA</span></div>
+            </div>
             <div class="demande-details">
-                <div class="detail-item"><div class="detail-label"><i class="ti ti-calendar-time"></i> Durée</div><div class="detail-value">{{ demande.duree_mois }} mois</div></div>
-                <div class="detail-item"><div class="detail-label"><i class="ti ti-wallet"></i> Mensualité</div><div class="detail-value">{{ demande.mensualite|floatformat:0 }} FCFA</div></div>
-                <div class="detail-item"><div class="detail-label"><i class="ti ti-chart-bar"></i> Statut</div><div class="detail-value"><span class="badge-status {% if demande.statut == 'decaissee' or demande.statut == 'remboursee' %}badge-success{% elif demande.statut == 'approuvee' %}badge-success{% elif demande.statut == 'en_analyse' %}badge-warning{% elif demande.statut == 'rejetee' %}badge-danger{% else %}badge-primary{% endif %}">{% if demande.statut == 'soumise' %}<i class="ti ti-clock"></i> En attente{% elif demande.statut == 'en_analyse' %}<i class="ti ti-loader"></i> En analyse{% elif demande.statut == 'approuvee' %}<i class="ti ti-check"></i> Approuvée{% elif demande.statut == 'decaissee' %}<i class="ti ti-circle-check"></i> Décaissée{% elif demande.statut == 'remboursee' %}<i class="ti ti-circle-check"></i> Remboursée{% else %}<i class="ti ti-x"></i> Rejetée{% endif %}</span></div></div>
+                <div class="detail-item">
+                    <div class="detail-label"><i class="ti ti-calendar-time"></i> Durée</div>
+                    <div class="detail-value">{{ demande.duree_mois }} mois</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label"><i class="ti ti-wallet"></i> Mensualité</div>
+                    <div class="detail-value">{{ demande.mensualite|floatformat:0 }} FCFA</div>
+                </div>
+                <div class="detail-item" style="grid-column: span 2;">
+                    <div class="detail-label"><i class="ti ti-chart-bar"></i> Statut</div>
+                    <div class="detail-value">
+                        <span class="badge-status 
+                            {% if demande.statut == 'decaissee' or demande.statut == 'remboursee' %}badge-success
+                            {% elif demande.statut == 'approuvee' %}badge-success
+                            {% elif demande.statut == 'en_analyse' %}badge-warning
+                            {% elif demande.statut == 'rejetee' %}badge-danger
+                            {% else %}badge-primary{% endif %}">
+                            {% if demande.statut == 'soumise' %}<i class="ti ti-clock"></i> En attente
+                            {% elif demande.statut == 'en_analyse' %}<i class="ti ti-loader"></i> En analyse
+                            {% elif demande.statut == 'approuvee' %}<i class="ti ti-check"></i> Approuvée
+                            {% elif demande.statut == 'decaissee' %}<i class="ti ti-circle-check"></i> Décaissée
+                            {% elif demande.statut == 'remboursee' %}<i class="ti ti-circle-check"></i> Remboursée
+                            {% else %}<i class="ti ti-x"></i> Rejetée{% endif %}
+                        </span>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="demande-footer">
-            <a href="{% url 'suivi_demande' demande.id %}" class="btn-sm btn-outline-sm"><i class="ti ti-eye"></i> Suivre</a>
+            <a href="{% url 'suivi_demande' demande.id %}" class="btn-sm btn-outline-sm">
+                <i class="ti ti-eye"></i> Suivre
+            </a>
             {% if demande.statut == 'soumise' %}
-            <button class="btn-sm btn-outline-sm" onclick="annulerDemande('{{ demande.id }}')"><i class="ti ti-trash"></i> Annuler</button>
+            <button class="btn-sm btn-outline-sm" onclick="annulerDemande('{{ demande.id }}')">
+                <i class="ti ti-trash"></i> Annuler
+            </button>
             {% endif %}
         </div>
     </div>
     {% empty %}
-    <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon"><i class="ti ti-credit-card-off"></i></div><h3>Aucune demande</h3><p>Vous n'avez pas encore effectué de demande de crédit.</p><a href="{% url 'demande_credit' %}" class="btn-primary"><i class="ti ti-plus"></i> Faire une demande</a></div>
+    <div class="empty-state" style="grid-column: 1/-1;">
+        <div class="empty-icon"><i class="ti ti-credit-card-off"></i></div>
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">Aucune demande</div>
+        <p style="color: var(--text-light); font-size: 13px; margin-bottom: 16px;">Vous n'avez pas encore effectué de demande de crédit.</p>
+        <a href="{% url 'demande_credit' %}" class="btn-primary">
+            <i class="ti ti-plus"></i> Faire une demande
+        </a>
+    </div>
     {% endfor %}
 </div>
 
+<!-- ==================== VUE TABLEAU ==================== -->
 <div class="table-wrapper" id="tableView">
-    <table class="data-table"><thead><tr><th>Référence</th><th>Date</th><th>Montant</th><th>Durée</th><th>Statut</th><th>Actions</th></tr></thead><tbody>{% for demande in demandes %}<tr><td><strong>{{ demande.reference }}</strong></td><td>{{ demande.date_soumission|date:"d/m/Y" }}</td><td>{{ demande.montant_demande|floatformat:0 }} FCFA</td><td>{{ demande.duree_mois }} mois</td><td>{% if demande.statut == 'soumise' %}En attente{% elif demande.statut == 'en_analyse' %}En analyse{% elif demande.statut == 'approuvee' %}Approuvée{% elif demande.statut == 'decaissee' %}Décaissée{% elif demande.statut == 'remboursee' %}Remboursée{% else %}Rejetée{% endif %}</td><td><div class="action-buttons"><a href="{% url 'suivi_demande' demande.id %}" class="action-btn"><i class="ti ti-eye"></i></a></div></td></tr>{% endfor %}</tbody></table>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Durée</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for demande in demandes %}
+            <tr>
+                <td><strong>{{ demande.reference }}</strong></td>
+                <td>{{ demande.date_soumission|date:"d/m/Y" }}</td>
+                <td>{{ demande.montant_demande|floatformat:0 }} FCFA</td>
+                <td>{{ demande.duree_mois }} mois</td>
+                <td>
+                    <span class="badge-status 
+                        {% if demande.statut == 'decaissee' or demande.statut == 'remboursee' %}badge-success
+                        {% elif demande.statut == 'approuvee' %}badge-success
+                        {% elif demande.statut == 'en_analyse' %}badge-warning
+                        {% elif demande.statut == 'rejetee' %}badge-danger
+                        {% else %}badge-primary{% endif %}">
+                        {% if demande.statut == 'soumise' %}En attente
+                        {% elif demande.statut == 'en_analyse' %}En analyse
+                        {% elif demande.statut == 'approuvee' %}Approuvée
+                        {% elif demande.statut == 'decaissee' %}Décaissée
+                        {% elif demande.statut == 'remboursee' %}Remboursée
+                        {% else %}Rejetée{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'suivi_demande' demande.id %}" class="action-btn" title="Suivre">
+                            <i class="ti ti-eye"></i>
+                        </a>
+                        {% if demande.statut == 'soumise' %}
+                        <button class="action-btn" onclick="annulerDemande('{{ demande.id }}')" title="Annuler">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-state">Aucune demande trouvée</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 
+<!-- ==================== PAGINATION ==================== -->
 {% if demandes.has_other_pages %}
 <div class="pagination">
-    {% if demandes.has_previous %}<a href="?page={{ demandes.previous_page_number }}" class="page-link"><i class="ti ti-chevron-left"></i></a>{% endif %}
-    {% for num in demandes.paginator.page_range %}{% if demandes.number == num %}<span class="page-link active">{{ num }}</span>{% elif num > demandes.number|add:'-3' and num < demandes.number|add:'3' %}<a href="?page={{ num }}" class="page-link">{{ num }}</a>{% endif %}{% endfor %}
-    {% if demandes.has_next %}<a href="?page={{ demandes.next_page_number }}" class="page-link"><i class="ti ti-chevron-right"></i></a>{% endif %}
+    {% if demandes.has_previous %}
+    <a href="?page={{ demandes.previous_page_number }}" class="page-link"><i class="ti ti-chevron-left"></i></a>
+    {% endif %}
+    {% for num in demandes.paginator.page_range %}
+        {% if demandes.number == num %}
+        <span class="page-link active">{{ num }}</span>
+        {% elif num > demandes.number|add:'-3' and num < demandes.number|add:'3' %}
+        <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if demandes.has_next %}
+    <a href="?page={{ demandes.next_page_number }}" class="page-link"><i class="ti ti-chevron-right"></i></a>
+    {% endif %}
 </div>
 {% endif %}
 
 <script>
-function getCSRFToken() { const name = 'csrftoken='; const cookie = document.cookie || ''; const found = cookie.split(';').map(c=>c.trim()).find(c=>c.startsWith(name)); return found ? found.substring(name.length) : null; }
-function showToast(message, type) { let toast = document.querySelector('.toast-message'); if(toast) toast.remove(); toast = document.createElement('div'); toast.className = `toast-message ${type}`; toast.innerHTML = `<i class="ti ti-${type==='success'?'circle-check':'circle-x'}"></i><span>${message}</span>`; document.body.appendChild(toast); setTimeout(()=>toast.remove(),3000); }
-function annulerDemande(id) { if(!confirm('Annuler cette demande ?')) return; fetch(`/credits/api/demandes/${id}/annuler/`, { method:'POST', headers:{'X-CSRFToken':getCSRFToken(),'Content-Type':'application/json'} }).then(r=>r.json()).then(d=>{ if(d.success){ showToast('Demande annulée','success'); setTimeout(()=>location.reload(),1500); } else showToast(d.error,'error'); }).catch(()=>showToast('Erreur réseau','error')); }
-const searchInput = document.getElementById('searchInput'); const statusFilter = document.getElementById('statusFilter'); const cards = document.querySelectorAll('.demande-card'); const rows = document.querySelectorAll('#tableView tbody tr');
-function filter() { const term = searchInput.value.toLowerCase(); const status = statusFilter.value; cards.forEach(c=>{ const show = (!term || c.innerText.toLowerCase().includes(term)) && (status==='all' || c.dataset.status===status); c.style.display = show ? '' : 'none'; }); rows.forEach(r=>{ const show = (!term || r.innerText.toLowerCase().includes(term)) && (status==='all' || r.dataset.status===status); r.style.display = show ? '' : 'none'; }); }
-searchInput.addEventListener('input', filter); statusFilter.addEventListener('change', filter);
-const grid = document.getElementById('gridView'); const table = document.getElementById('tableView'); document.querySelectorAll('.view-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(btn.dataset.view==='grid'){ grid.style.display='grid'; table.classList.remove('active'); } else { grid.style.display='none'; table.classList.add('active'); } }); });
-table.classList.remove('active'); grid.style.display='grid';
+function getCSRFToken() {
+    const name = 'csrftoken=';
+    const cookie = document.cookie || '';
+    const found = cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name));
+    return found ? found.substring(name.length) : null;
+}
+
+function showToast(message, type) {
+    let toast = document.querySelector('.toast-message');
+    if(toast) toast.remove();
+    toast = document.createElement('div');
+    toast.className = `toast-message ${type}`;
+    toast.innerHTML = `<i class="ti ti-${type==='success'?'circle-check':'circle-x'}"></i><span>${message}</span>`;
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(), 3000);
+}
+
+function annulerDemande(id) {
+    if(!confirm('Annuler cette demande ?')) return;
+    fetch(`/credits/api/demandes/${id}/annuler/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(r => r.json())
+    .then(d => {
+        if(d.success) {
+            showToast('Demande annulée', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(d.error, 'error');
+        }
+    })
+    .catch(() => showToast('Erreur réseau', 'error'));
+}
+
+// Filtres
+const searchInput = document.getElementById('searchInput');
+const statusFilter = document.getElementById('statusFilter');
+const cards = document.querySelectorAll('.demande-card');
+const rows = document.querySelectorAll('#tableView tbody tr');
+
+function filter() {
+    const term = searchInput.value.toLowerCase();
+    const status = statusFilter.value;
+    cards.forEach(c => {
+        const show = (!term || c.innerText.toLowerCase().includes(term)) && (status === 'all' || c.dataset.status === status);
+        c.style.display = show ? '' : 'none';
+    });
+    rows.forEach(r => {
+        if (r.querySelector('.empty-state')) return;
+        const show = (!term || r.innerText.toLowerCase().includes(term)) && (status === 'all' || r.dataset.status === status);
+        r.style.display = show ? '' : 'none';
+    });
+}
+
+searchInput.addEventListener('input', filter);
+statusFilter.addEventListener('change', filter);
+
+// Vue toggle
+const grid = document.getElementById('gridView');
+const table = document.getElementById('tableView');
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(btn.dataset.view === 'grid') {
+            grid.style.display = 'grid';
+            table.classList.remove('active');
+        } else {
+            grid.style.display = 'none';
+            table.classList.add('active');
+        }
+    });
+});
+
+table.classList.remove('active');
+grid.style.display = 'grid';
 </script>
 {% endblock %}

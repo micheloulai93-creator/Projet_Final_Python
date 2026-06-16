@@ -220,7 +220,7 @@ def demande_credit_view(request):
         
         return redirect('dashboard_client')
     
-    return render(request, 'credits/demande_credit.html')
+    return render(request, 'demande_credit.html')  # ← CHANGÉ
 
 
 @login_required
@@ -259,7 +259,7 @@ def mes_demandes_credit(request):
         'demandes_rejetees': demandes_rejetees,
     }
     
-    return render(request, 'credits/mes_demandes_credit.html', context)
+    return render(request, 'mes_demandes_credit.html', context)  # ← CHANGÉ
 
 
 @login_required
@@ -294,7 +294,7 @@ def suivi_dossier(request, id):
         'interets': round(interets, 2),
     }
     
-    return render(request, 'credits/suivi_dossier.html', context)
+    return render(request, 'suivi_dossier.html', context)  # ← CHANGÉ
 
 
 # ==================== VUES POUR L'AGENT ====================
@@ -317,7 +317,7 @@ def agent_demandes(request):
     }
     
     context = {'demandes': demandes, 'stats': stats}
-    return render(request, 'credits/agent_demandes.html', context)
+    return render(request, 'agent_demandes.html', context)  # ← CHANGÉ
 
 
 @login_required
@@ -342,7 +342,7 @@ def agent_remboursements(request):
     }
     
     context = {'echeances': echeances, 'stats': stats, 'now': now}
-    return render(request, 'credits/agent_remboursements.html', context)
+    return render(request, 'agent_remboursements.html', context)  # ← CHANGÉ
 
 
 @login_required
@@ -368,7 +368,7 @@ def agent_clients(request):
     }
     
     context = {'clients': clients, 'stats': stats, 'regions': regions}
-    return render(request, 'credits/agent_clients.html', context)
+    return render(request, 'agent_clients.html', context)  # ← CHANGÉ
 
 
 @login_required
@@ -393,7 +393,7 @@ def agent_assurances(request):
     }
     
     context = {'souscriptions': souscriptions, 'stats': stats}
-    return render(request, 'credits/agent_assurances.html', context)
+    return render(request, 'agent_assurances.html', context)  # ← CHANGÉ
 
 
 @login_required
@@ -417,4 +417,4 @@ def agent_client_historique(request, client_id):
         'souscriptions': souscriptions,
         'paiements': paiements,
     }
-    return render(request, 'credits/agent_client_historique.html', context)
+    return render(request, 'agent_client_historique.html', context)  # ← CHANGÉ

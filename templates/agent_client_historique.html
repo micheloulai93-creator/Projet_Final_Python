@@ -1,35 +1,119 @@
-{% extends 'base_agent.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Historique client - {{ client.get_full_name }} - COFINANCE CI{% endblock %}
+{% block title %}Historique client - COFINANCE CI{% endblock %}
 {% block page_title %}Historique client{% endblock %}
 
 {% block extra_css %}
 <style>
-    .client-header {
+    .page-header-modern {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: var(--radius-xl);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header-modern::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .page-header-modern::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 20%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+    }
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .page-header-left h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .page-header-left h1 i { font-size: 28px; }
+    .page-header-left p { font-size: 14px; opacity: 0.85; }
+
+    .client-header-card {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: var(--radius-xl);
         padding: 24px;
-        margin-bottom: 28px;
-        transition: var(--transition);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
     }
-    .client-header:hover {
-        box-shadow: var(--shadow-md);
-    }
-    .client-avatar-large {
-        width: 70px;
-        height: 70px;
+    .client-avatar-lg {
+        width: 80px;
+        height: 80px;
         background: var(--primary);
         border-radius: var(--radius-xl);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 28px;
+        font-size: 32px;
         color: white;
         font-weight: 700;
-        box-shadow: 0 8px 20px rgba(45, 106, 79, 0.25);
     }
+    .client-info h2 {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+    .client-info p {
+        font-size: 13px;
+        color: var(--text-light);
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    .client-info p span { display: flex; align-items: center; gap: 5px; }
+
+    .stats-mini {
+        display: flex;
+        gap: 16px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+    .stat-mini-item {
+        text-align: center;
+        padding: 8px 16px;
+        background: var(--gray-50);
+        border-radius: var(--radius-md);
+    }
+    .stat-mini-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .stat-mini-label {
+        font-size: 11px;
+        color: var(--text-light);
+    }
+
     .tab-container {
         margin-bottom: 24px;
     }
@@ -65,6 +149,13 @@
         background: var(--primary-soft);
         color: var(--primary);
     }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
     .table-container {
         overflow-x: auto;
         border-radius: var(--radius-xl);
@@ -77,34 +168,30 @@
         min-width: 700px;
     }
     .data-table th {
-        padding: 14px 18px;
+        padding: 12px 16px;
         text-align: left;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
         color: var(--text-light);
         border-bottom: 1px solid var(--border);
         background: var(--gray-50);
     }
     .data-table td {
-        padding: 12px 18px;
+        padding: 12px 16px;
         font-size: 13px;
         color: var(--text);
         border-bottom: 1px solid var(--border);
     }
-    .data-table tr:last-child td {
-        border-bottom: none;
-    }
-    .data-table tr:hover td {
-        background: var(--gray-50);
-    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--gray-50); }
+
     .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
         padding: 4px 12px;
-        border-radius: 40px;
+        border-radius: 30px;
         font-size: 11px;
         font-weight: 700;
     }
@@ -115,8 +202,8 @@
     .status-rejetee { background: #FEF3F2; color: #F04438; }
     .status-remboursee { background: #E8F5ED; color: #2D6A4F; }
     .status-active { background: #ECFDF3; color: #12B76A; }
-    .status-expiree { background: #FEF3F2; color: #F04438; }
-    .btn-outline {
+
+    .btn-outline-sm {
         padding: 5px 12px;
         border-radius: var(--radius-md);
         font-size: 11px;
@@ -128,99 +215,67 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        cursor: pointer;
-        transition: var(--transition);
+        transition: all 0.2s;
     }
-    .btn-outline:hover {
+    .btn-outline-sm:hover {
         border-color: var(--primary);
         color: var(--primary);
         background: var(--primary-soft);
     }
-    .tab-content {
-        display: none;
-    }
-    .tab-content.active {
-        display: block;
-        animation: fadeIn 0.3s ease;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
     .empty-state {
         text-align: center;
-        padding: 50px 24px;
+        padding: 40px 20px;
         color: var(--text-light);
     }
-    .stats-mini {
-        display: flex;
-        gap: 16px;
-        margin-top: 16px;
-        padding-top: 16px;
-        border-top: 1px solid var(--border);
-    }
-    .stat-mini {
-        text-align: center;
-        flex: 1;
-    }
-    .stat-mini-value {
-        font-size: 20px;
-        font-weight: 800;
-        color: var(--primary);
-    }
-    .stat-mini-label {
-        font-size: 11px;
-        color: var(--text-light);
-    }
+    .empty-icon { font-size: 32px; display: block; margin-bottom: 10px; opacity: 0.5; }
 </style>
 {% endblock %}
 
-{% block agent_content %}
-<!-- En-tête client -->
-<div class="client-header">
-    <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
-        <div class="client-avatar-large">
-            {{ client.first_name|first|upper }}{{ client.last_name|first|upper }}
-        </div>
-        <div style="flex: 1;">
-            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px; color: var(--text);">{{ client.get_full_name }}</h2>
-            <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px;">
-                <span><i class="ti ti-mail"></i> {{ client.email }}</span>
-                <span><i class="ti ti-phone"></i> {{ client.telephone|default:"Non renseigné" }}</span>
-                <span><i class="ti ti-map-pin"></i> {{ client.region|default:"Abidjan" }}</span>
-                <span><i class="ti ti-calendar"></i> Membre depuis {{ client.date_joined|date:"d/m/Y" }}</span>
-            </div>
-            <div class="action-group" style="display: flex; gap: 10px;">
-                <a href="{% url 'chat_support' %}?client={{ client.id }}" class="btn-outline">
-                    <i class="ti ti-message"></i> Contacter
-                </a>
-                <a href="{% url 'demande_credit' %}" class="btn-outline">
-                    <i class="ti ti-credit-card"></i> Nouveau crédit
-                </a>
-                <button class="btn-outline" onclick="window.print()">
-                    <i class="ti ti-printer"></i> Imprimer
-                </button>
-            </div>
+{% block content %}
+
+<!-- En-tête moderne -->
+<div class="page-header-modern">
+    <div class="page-header-content">
+        <div class="page-header-left">
+            <h1>
+                <i class="ti ti-history"></i>
+                Historique client
+            </h1>
+            <p><i class="ti ti-user"></i> Tous les crédits, assurances et paiements du client</p>
         </div>
     </div>
-    
-    <!-- Mini statistiques -->
-    <div class="stats-mini">
-        <div class="stat-mini">
-            <div class="stat-mini-value">{{ demandes|length }}</div>
-            <div class="stat-mini-label">Total crédits</div>
-        </div>
-        <div class="stat-mini">
-            <div class="stat-mini-value">{{ demandes|dictsortreversed:"date_soumission"|first|default:"-" }}</div>
-            <div class="stat-mini-label">Dernier crédit</div>
-        </div>
-        <div class="stat-mini">
-            <div class="stat-mini-value">{{ paiements|length }}</div>
-            <div class="stat-mini-label">Paiements effectués</div>
-        </div>
-        <div class="stat-mini">
-            <div class="stat-mini-value">{{ souscriptions|length }}</div>
-            <div class="stat-mini-label">Assurances</div>
+</div>
+
+<!-- En-tête client -->
+<div class="client-header-card">
+    <div class="client-avatar-lg">
+        {{ client.first_name|first|upper }}{{ client.last_name|first|upper }}
+    </div>
+    <div class="client-info">
+        <h2>{{ client.get_full_name }}</h2>
+        <p>
+            <span><i class="ti ti-mail"></i> {{ client.email }}</span>
+            <span><i class="ti ti-phone"></i> {{ client.telephone|default:"Non renseigné" }}</span>
+            <span><i class="ti ti-map-pin"></i> {{ client.region|default:"Abidjan" }}</span>
+            <span><i class="ti ti-calendar"></i> Membre depuis {{ client.date_joined|date:"d/m/Y" }}</span>
+        </p>
+        <div class="stats-mini">
+            <div class="stat-mini-item">
+                <div class="stat-mini-value">{{ total_credits|default:0 }}</div>
+                <div class="stat-mini-label">Total crédits</div>
+            </div>
+            <div class="stat-mini-item">
+                <div class="stat-mini-value">{{ credits_actifs|default:0 }}</div>
+                <div class="stat-mini-label">Crédits actifs</div>
+            </div>
+            <div class="stat-mini-item">
+                <div class="stat-mini-value">{{ credits_rembourses|default:0 }}</div>
+                <div class="stat-mini-label">Remboursés</div>
+            </div>
+            <div class="stat-mini-item">
+                <div class="stat-mini-value">{{ total_emprunte|default:0|floatformat:0 }} FCFA</div>
+                <div class="stat-mini-label">Total emprunté</div>
+            </div>
         </div>
     </div>
 </div>
@@ -243,7 +298,7 @@
     </div>
 </div>
 
-<!-- Onglet Crédits -->
+<!-- Crédits -->
 <div id="creditsTab" class="tab-content active">
     <div class="table-container">
         <table class="data-table">
@@ -273,12 +328,12 @@
                             {% elif demande.statut == 'decaissee' %}<i class="ti ti-circle-check"></i> Décaissée
                             {% elif demande.statut == 'rejetee' %}<i class="ti ti-x"></i> Rejetée
                             {% elif demande.statut == 'remboursee' %}<i class="ti ti-circle-check"></i> Remboursée
-                            {% else %}{{ demande.get_statut_display }}{% endif %}
+                            {% endif %}
                         </span>
                     </td>
                     <td>{{ demande.date_soumission|date:"d/m/Y" }}</td>
                     <td>
-                        <a href="{% url 'suivi_demande' demande.id %}" class="btn-outline">
+                        <a href="{% url 'suivi_demande' demande.id %}" class="btn-outline-sm">
                             <i class="ti ti-eye"></i> Voir
                         </a>
                     </td>
@@ -286,7 +341,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="7" class="empty-state">
-                        <i class="ti ti-credit-card-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        <i class="ti ti-credit-card-off" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
                         Aucun crédit trouvé
                     </td>
                 </tr>
@@ -296,7 +351,7 @@
     </div>
 </div>
 
-<!-- Onglet Assurances -->
+<!-- Assurances -->
 <div id="assurancesTab" class="tab-content">
     <div class="table-container">
         <table class="data-table">
@@ -320,14 +375,14 @@
                     <td>{{ souscription.date_souscription|date:"d/m/Y" }}</td>
                     <td>{{ souscription.date_expiration|date:"d/m/Y" }}</td>
                     <td>
-                        <span class="status-badge {% if souscription.statut == 'active' %}status-approuvee{% elif souscription.statut == 'expiree' %}status-expiree{% else %}status-rejetee{% endif %}">
+                        <span class="status-badge {% if souscription.statut == 'active' %}status-active{% elif souscription.statut == 'expiree' %}status-rejetee{% else %}status-soumise{% endif %}">
                             {% if souscription.statut == 'active' %}<i class="ti ti-circle-check"></i> Active
                             {% elif souscription.statut == 'expiree' %}<i class="ti ti-alert-triangle"></i> Expirée
                             {% else %}<i class="ti ti-x"></i> Résiliée{% endif %}
                         </span>
                     </td>
                     <td>
-                        <a href="{% url 'mes_assurances' %}" class="btn-outline">
+                        <a href="{% url 'mes_assurances' %}" class="btn-outline-sm">
                             <i class="ti ti-eye"></i> Voir
                         </a>
                     </td>
@@ -335,7 +390,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="7" class="empty-state">
-                        <i class="ti ti-shield-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        <i class="ti ti-shield-off" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
                         Aucune assurance trouvée
                     </td>
                 </tr>
@@ -345,7 +400,7 @@
     </div>
 </div>
 
-<!-- Onglet Paiements -->
+<!-- Paiements -->
 <div id="paiementsTab" class="tab-content">
     <div class="table-container">
         <table class="data-table">
@@ -372,7 +427,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" class="empty-state">
-                        <i class="ti ti-receipt-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        <i class="ti ti-receipt-off" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
                         Aucun paiement trouvé
                     </td>
                 </tr>
@@ -383,28 +438,26 @@
 </div>
 
 <script>
-    function showTab(tabName, event) {
-        // Cacher tous les contenus
-        document.querySelectorAll('.tab-content').forEach(function(tab) {
-            tab.classList.remove('active');
+function showTab(tabName, event) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.getElementById(tabName + 'Tab').classList.add('active');
+    if (event && event.target) {
+        event.target.classList.add('active');
+    } else {
+        document.querySelectorAll('.tab').forEach(tab => {
+            if (tab.textContent.includes(tabName)) tab.classList.add('active');
         });
-        // Enlever la classe active de tous les onglets
-        document.querySelectorAll('.tab').forEach(function(tab) {
-            tab.classList.remove('active');
-        });
-        // Afficher le contenu sélectionné
-        document.getElementById(tabName + 'Tab').classList.add('active');
-        // Activer l'onglet cliqué
-        if (event && event.target) {
-            event.target.classList.add('active');
-        } else {
-            // Fallback si event.target n'est pas disponible
-            document.querySelectorAll('.tab').forEach(function(tab) {
-                if (tab.textContent.includes(tabName)) {
-                    tab.classList.add('active');
-                }
-            });
-        }
     }
+}
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
 </script>
 {% endblock %}
