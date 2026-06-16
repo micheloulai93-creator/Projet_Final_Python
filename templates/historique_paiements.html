@@ -1,0 +1,596 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Historique des paiements{% endblock %}
+{% block page_title %}Mes remboursements{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --ink: #0D1117;
+    --ink-soft: #4B5563;
+    --ink-muted: #9CA3AF;
+    --surface: #FFFFFF;
+    --surface-2: #F7F8FA;
+    --surface-3: #EEF0F4;
+    --border: #E5E7EB;
+    --border-soft: #F0F1F3;
+
+    --blue: #2563EB;
+    --blue-dark: #1D4ED8;
+    --blue-light: #DBEAFE;
+    --blue-mid: #BFDBFE;
+    --blue-text: #1D4ED8;
+
+    --emerald: #059669;
+    --emerald-light: #D1FAE5;
+    --emerald-text: #047857;
+
+    --amber: #D97706;
+    --amber-light: #FEF3C7;
+    --amber-text: #B45309;
+
+    --rose: #E11D48;
+    --rose-light: #FFE4E6;
+    --rose-text: #BE123C;
+
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+
+    --shadow-sm: 0 2px 8px rgba(37,99,235,0.06);
+    --shadow-md: 0 6px 24px rgba(37,99,235,0.10);
+  }
+
+  body.dark-mode {
+    --ink: #F1F5F9;
+    --ink-soft: #94A3B8;
+    --ink-muted: #64748B;
+    --surface: #161B26;
+    --surface-2: #1E2636;
+    --surface-3: #273046;
+    --border: #2D3748;
+    --border-soft: #243044;
+    --blue-light: #1E3A6E;
+    --blue-mid: #1a3060;
+    --emerald-light: #0A3D2C;
+    --amber-light: #3D2A0A;
+    --rose-light: #3D0A18;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .pg { max-width: 1000px; margin: 0 auto; }
+
+  /* ══════════════════════════════
+     HEADER
+  ══════════════════════════════ */
+  .pg-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap: 14px;
+  }
+  .pg-title {
+    font-size: 26px; font-weight: 800; color: var(--ink);
+    letter-spacing: -0.5px; line-height: 1.1;
+  }
+  .pg-sub { font-size: 13px; color: var(--ink-muted); margin-top: 5px; }
+
+  .pg-date {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius-xl);
+    padding: 9px 18px;
+    font-size: 13px; font-weight: 600; color: var(--blue-text);
+    white-space: nowrap;
+  }
+  .pg-date i { font-size: 16px; }
+
+  /* ══════════════════════════════
+     STATS
+  ══════════════════════════════ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:600px){ .stats-grid { grid-template-columns: 1fr; } }
+
+  .stat {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 22px 20px;
+    position: relative; overflow: hidden;
+    transition: transform .18s, box-shadow .18s;
+  }
+  .stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .stat::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .stat.blue::before   { background: var(--blue); }
+  .stat.green::before  { background: var(--emerald); }
+
+  .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+
+  .stat-ico {
+    width: 44px; height: 44px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; font-size: 21px;
+  }
+  .stat-ico.blue  { background: var(--blue-light); color: var(--blue); }
+  .stat-ico.green { background: var(--emerald-light); color: var(--emerald); }
+
+  .stat-chip {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 11px; border-radius: 20px;
+  }
+  .stat-chip.blue  { background: var(--blue-light);    color: var(--blue-text); }
+  .stat-chip.green { background: var(--emerald-light); color: var(--emerald-text); }
+
+  .stat-val {
+    font-size: 30px; font-weight: 900; color: var(--ink);
+    letter-spacing: -1px; line-height: 1;
+  }
+  .stat-val small { font-size: 14px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0; margin-left: 4px; }
+  .stat-lbl { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
+
+  /* ══════════════════════════════
+     FILTRES
+  ══════════════════════════════ */
+  .filters-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .filters-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--blue-light);
+  }
+  .filters-head i { font-size: 17px; color: var(--blue); }
+  .filters-head span { font-size: 13px; font-weight: 700; color: var(--blue-text); }
+
+  .filters-body {
+    display: grid; grid-template-columns: repeat(2,1fr);
+    gap: 0;
+  }
+  @media(max-width:640px){ .filters-body { grid-template-columns: 1fr; } }
+
+  .filter-col {
+    padding: 16px 20px;
+  }
+  .filter-col:first-child { border-right: 1px solid var(--border-soft); }
+  @media(max-width:640px){ .filter-col:first-child { border-right: none; border-bottom: 1px solid var(--border-soft); } }
+
+  .filter-lbl {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: var(--ink-muted);
+    text-transform: uppercase; letter-spacing: .6px;
+    margin-bottom: 12px;
+  }
+  .filter-lbl i { font-size: 14px; color: var(--blue); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 40px;
+    background: var(--surface-2);
+    font-size: 12px; font-weight: 600; color: var(--ink-soft);
+    cursor: pointer; transition: all .15s ease; user-select: none;
+  }
+  .chip i { font-size: 13px; }
+  .chip .cnt {
+    background: var(--surface-3); color: var(--ink-muted);
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 10px;
+    transition: all .15s;
+  }
+  .chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .chip:hover .cnt { background: var(--blue-mid); color: var(--blue-text); }
+  .chip.active {
+    background: var(--blue); border-color: var(--blue); color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  }
+  .chip.active .cnt { background: rgba(255,255,255,0.25); color: #fff; }
+
+  .filters-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border-soft);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .date-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .date-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 40px; padding: 7px 15px;
+    transition: border-color .15s;
+  }
+  .date-pill:focus-within { border-color: var(--blue); }
+  .date-pill i { font-size: 15px; color: var(--blue); }
+  .date-pill label { font-size: 11px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+  .date-pill input {
+    border: none; background: transparent; outline: none;
+    font-size: 12px; font-weight: 500; color: var(--ink-soft); padding: 0; width: 110px;
+  }
+
+  .reset-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px;
+    border: 1.5px solid var(--border); border-radius: 40px;
+    background: var(--surface); font-size: 12px; font-weight: 700; color: var(--ink-soft);
+    cursor: pointer; transition: all .15s;
+  }
+  .reset-btn i { font-size: 14px; }
+  .reset-btn:hover { border-color: var(--rose); color: var(--rose); background: var(--rose-light); }
+
+  /* ══════════════════════════════
+     TABLEAU PAIEMENTS
+  ══════════════════════════════ */
+  .pay-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .pay-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px;
+    background: var(--surface-2);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .pay-card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+  }
+  .pay-card-title i { font-size: 18px; color: var(--blue); }
+  .pay-count {
+    font-size: 11px; font-weight: 700;
+    background: var(--blue-light); color: var(--blue-text);
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  .pay-thead {
+    display: grid;
+    grid-template-columns: 48px 1fr 160px 160px;
+    align-items: center;
+    padding: 10px 22px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 10px; font-weight: 700; color: var(--ink-muted);
+    text-transform: uppercase; letter-spacing: .6px;
+    gap: 16px;
+  }
+  .pay-thead .col-r { text-align: right; }
+  @media(max-width:600px){ .pay-thead { display: none; } }
+
+  .pay-item {
+    display: grid;
+    grid-template-columns: 48px 1fr 160px 160px;
+    align-items: center;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--border-soft);
+    gap: 16px;
+    transition: background .13s;
+  }
+  .pay-item:last-child { border-bottom: none; }
+  .pay-item:hover { background: var(--surface-2); }
+  @media(max-width:600px){
+    .pay-item {
+      grid-template-columns: 40px 1fr;
+      grid-template-rows: auto auto;
+    }
+    .pay-item .col-amt,
+    .pay-item .col-badge { grid-column: 2; }
+  }
+
+  /* icône */
+  .pay-ico {
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; flex-shrink: 0;
+  }
+  .pay-ico.paid    { background: var(--emerald-light); color: var(--emerald); }
+  .pay-ico.pending { background: var(--amber-light);   color: var(--amber); }
+  .pay-ico.late    { background: var(--rose-light);    color: var(--rose); }
+
+  .pay-num  { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .pay-date { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+
+  .col-amt {
+    font-size: 15px; font-weight: 800; color: var(--ink);
+    text-align: right; white-space: nowrap;
+  }
+  .col-amt small { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-left: 3px; }
+
+  .col-badge { text-align: right; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+  }
+  .badge i { font-size: 13px; }
+  .badge.paid    { background: var(--emerald-light); color: var(--emerald-text); }
+  .badge.pending { background: var(--amber-light);   color: var(--amber-text); }
+  .badge.late    { background: var(--rose-light);    color: var(--rose-text); }
+
+  /* ══════════════════════════════
+     EMPTY
+  ══════════════════════════════ */
+  .empty {
+    text-align: center; padding: 60px 20px; color: var(--ink-muted);
+  }
+  .empty-ico {
+    width: 68px; height: 68px; margin: 0 auto 16px;
+    background: var(--blue-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; color: var(--blue);
+  }
+  .empty h3 { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .empty p  { font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pg">
+
+  <!-- ─── HEADER ─── -->
+  <div class="pg-header">
+    <div>
+      <div class="pg-title">Mes remboursements</div>
+      <div class="pg-sub">Suivi complet de vos échéances</div>
+    </div>
+    <div class="pg-date">
+      <i class="ti ti-calendar-stats"></i>
+      {% now "d F Y" %}
+    </div>
+  </div>
+
+  <!-- ─── STATS ─── -->
+  <div class="stats-grid">
+    <div class="stat green">
+      <div class="stat-top">
+        <div class="stat-ico green"><i class="ti ti-circle-check"></i></div>
+        <div class="stat-chip green"><i class="ti ti-trending-up"></i> Remboursé</div>
+      </div>
+      <div class="stat-val">{{ total_paye|default:0|floatformat:0 }}<small>FCFA</small></div>
+      <div class="stat-lbl">Total remboursé</div>
+    </div>
+    <div class="stat blue">
+      <div class="stat-top">
+        <div class="stat-ico blue"><i class="ti ti-clock-dollar"></i></div>
+        <div class="stat-chip blue"><i class="ti ti-hourglass"></i> Restant</div>
+      </div>
+      <div class="stat-val">{{ reste_a_payer|default:0|floatformat:0 }}<small>FCFA</small></div>
+      <div class="stat-lbl">Reste à payer</div>
+    </div>
+  </div>
+
+  <!-- ─── FILTRES ─── -->
+  <div class="filters-card">
+
+    <div class="filters-head">
+      <i class="ti ti-adjustments-horizontal"></i>
+      <span>Filtrer les échéances</span>
+    </div>
+
+    <div class="filters-body">
+      <div class="filter-col">
+        <div class="filter-lbl"><i class="ti ti-tag"></i> Statut</div>
+        <div class="chips" id="statusFilters">
+          <button type="button" class="chip active" data-filter="all">
+            Tous <span class="cnt" id="countAll">0</span>
+          </button>
+          <button type="button" class="chip" data-filter="paid">
+            <i class="ti ti-check"></i> Payés <span class="cnt" id="countPaid">0</span>
+          </button>
+          <button type="button" class="chip" data-filter="pending">
+            <i class="ti ti-clock"></i> En attente <span class="cnt" id="countPending">0</span>
+          </button>
+          <button type="button" class="chip" data-filter="late">
+            <i class="ti ti-alert-circle"></i> En retard <span class="cnt" id="countLate">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-col">
+        <div class="filter-lbl"><i class="ti ti-calendar"></i> Période</div>
+        <div class="chips" id="periodFilters">
+          <button type="button" class="chip active" data-period="all">Toutes</button>
+          <button type="button" class="chip" data-period="month">Ce mois</button>
+          <button type="button" class="chip" data-period="quarter">Trimestre</button>
+          <button type="button" class="chip" data-period="year">Cette année</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters-footer">
+      <div class="date-row">
+        <div class="date-pill">
+          <i class="ti ti-calendar-event"></i>
+          <label for="dateStart">Du</label>
+          <input type="date" id="dateStart">
+        </div>
+        <div class="date-pill">
+          <i class="ti ti-calendar-due"></i>
+          <label for="dateEnd">Au</label>
+          <input type="date" id="dateEnd">
+        </div>
+      </div>
+      <button type="button" class="reset-btn" id="resetFilters">
+        <i class="ti ti-refresh"></i> Réinitialiser
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ─── LISTE ─── -->
+  <div class="pay-card">
+
+    <div class="pay-card-head">
+      <div class="pay-card-title">
+        <i class="ti ti-list-details"></i>
+        Détail des échéances
+      </div>
+      <span class="pay-count" id="visibleCount">0 échéances</span>
+    </div>
+
+    <div class="pay-thead">
+      <div></div>
+      <div>Échéance</div>
+      <div class="col-r">Montant</div>
+      <div class="col-r">Statut</div>
+    </div>
+
+    <div id="paymentsContainer">
+      {% if echeances %}
+        {% for e in echeances %}
+          {% if e.statut == 'payee' %}
+            <div class="pay-item" data-status="paid" data-date="{{ e.date_echeance|date:'Y-m-d' }}">
+              <div class="pay-ico paid"><i class="ti ti-circle-check"></i></div>
+          {% elif e.date_echeance < today and e.statut != 'payee' %}
+            <div class="pay-item" data-status="late" data-date="{{ e.date_echeance|date:'Y-m-d' }}">
+              <div class="pay-ico late"><i class="ti ti-alert-triangle"></i></div>
+          {% else %}
+            <div class="pay-item" data-status="pending" data-date="{{ e.date_echeance|date:'Y-m-d' }}">
+              <div class="pay-ico pending"><i class="ti ti-clock"></i></div>
+          {% endif %}
+              <div>
+                <div class="pay-num">Échéance n°{{ e.numero }}</div>
+                <div class="pay-date">{{ e.date_echeance|date:"d F Y" }}</div>
+              </div>
+              <div class="col-amt">
+                {{ e.montant_du|floatformat:0 }}<small>FCFA</small>
+              </div>
+              <div class="col-badge">
+                {% if e.statut == 'payee' %}
+                  <span class="badge paid"><i class="ti ti-check"></i> Payé le {{ e.date_paiement|date:"d/m/Y" }}</span>
+                {% elif e.date_echeance < today and e.statut != 'payee' %}
+                  <span class="badge late"><i class="ti ti-alert-circle"></i> En retard</span>
+                {% else %}
+                  <span class="badge pending"><i class="ti ti-hourglass"></i> En attente</span>
+                {% endif %}
+              </div>
+            </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <div class="empty-ico"><i class="ti ti-receipt-off"></i></div>
+          <h3>Aucune échéance</h3>
+          <p>Commencez par faire une demande de crédit</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+
+  function updateCounters() {
+    const items = document.querySelectorAll('.pay-item');
+    let all = 0, paid = 0, pending = 0, late = 0;
+    items.forEach(i => {
+      if (i.style.display === 'none') return;
+      all++;
+      const s = i.dataset.status;
+      if (s === 'paid') paid++;
+      else if (s === 'pending') pending++;
+      else if (s === 'late') late++;
+    });
+    document.getElementById('countAll').textContent     = document.querySelectorAll('.pay-item').length;
+    document.getElementById('countPaid').textContent    = document.querySelectorAll('.pay-item[data-status="paid"]').length;
+    document.getElementById('countPending').textContent = document.querySelectorAll('.pay-item[data-status="pending"]').length;
+    document.getElementById('countLate').textContent    = document.querySelectorAll('.pay-item[data-status="late"]').length;
+    const vc = document.getElementById('visibleCount');
+    if (vc) vc.textContent = all + ' échéance' + (all > 1 ? 's' : '');
+  }
+
+  let curStatus = 'all', curPeriod = 'all', dateFrom = null, dateTo = null;
+
+  function applyFilters() {
+    const today = new Date();
+    let visible = 0;
+    document.querySelectorAll('.pay-item').forEach(item => {
+      const s = item.dataset.status;
+      const d = new Date(item.dataset.date + 'T00:00:00');
+      const m = d.getMonth()+1, y = d.getFullYear(), q = Math.ceil(m/3);
+      const tm = today.getMonth()+1, ty = today.getFullYear(), tq = Math.ceil(tm/3);
+      let show = true;
+      if (curStatus !== 'all' && s !== curStatus) show = false;
+      if (curPeriod === 'month'   && (m!==tm || y!==ty)) show = false;
+      if (curPeriod === 'quarter' && (q!==tq || y!==ty)) show = false;
+      if (curPeriod === 'year'    && y!==ty) show = false;
+      if (dateFrom && d < new Date(dateFrom+'T00:00:00')) show = false;
+      if (dateTo   && d > new Date(dateTo+'T23:59:59'))   show = false;
+      item.style.display = show ? 'grid' : 'none';
+      if (show) visible++;
+    });
+    const vc = document.getElementById('visibleCount');
+    if (vc) vc.textContent = visible + ' échéance' + (visible > 1 ? 's' : '');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCounters();
+
+    document.querySelectorAll('#statusFilters .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#statusFilters .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        curStatus = btn.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll('#periodFilters .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#periodFilters .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        curPeriod = btn.dataset.period;
+        dateFrom = dateTo = null;
+        document.getElementById('dateStart').value = '';
+        document.getElementById('dateEnd').value   = '';
+        applyFilters();
+      });
+    });
+
+    ['dateStart','dateEnd'].forEach(id => {
+      document.getElementById(id).addEventListener('change', function() {
+        if (id === 'dateStart') dateFrom = this.value || null;
+        else dateTo = this.value || null;
+        curPeriod = 'all';
+        document.querySelectorAll('#periodFilters .chip').forEach(b => b.classList.remove('active'));
+        document.querySelector('#periodFilters .chip[data-period="all"]').classList.add('active');
+        applyFilters();
+      });
+    });
+
+    document.getElementById('resetFilters').addEventListener('click', () => {
+      curStatus = 'all'; curPeriod = 'all'; dateFrom = dateTo = null;
+      document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+      document.querySelector('#statusFilters .chip[data-filter="all"]').classList.add('active');
+      document.querySelector('#periodFilters .chip[data-period="all"]').classList.add('active');
+      document.getElementById('dateStart').value = '';
+      document.getElementById('dateEnd').value   = '';
+      applyFilters();
+    });
+  });
+</script>
+{% endblock %}

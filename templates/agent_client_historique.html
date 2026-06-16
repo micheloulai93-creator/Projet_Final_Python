@@ -1,0 +1,410 @@
+{% extends 'base_agent.html' %}
+{% load static %}
+
+{% block title %}Historique client - {{ client.get_full_name }} - COFINANCE CI{% endblock %}
+{% block page_title %}Historique client{% endblock %}
+
+{% block extra_css %}
+<style>
+    .client-header {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        margin-bottom: 28px;
+        transition: var(--transition);
+    }
+    .client-header:hover {
+        box-shadow: var(--shadow-md);
+    }
+    .client-avatar-large {
+        width: 70px;
+        height: 70px;
+        background: var(--primary);
+        border-radius: var(--radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(45, 106, 79, 0.25);
+    }
+    .tab-container {
+        margin-bottom: 24px;
+    }
+    .tabs {
+        display: flex;
+        gap: 8px;
+        background: var(--card);
+        padding: 6px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+    }
+    .tab {
+        flex: 1;
+        padding: 10px 20px;
+        border-radius: var(--radius-md);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-light);
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .tab.active {
+        background: var(--primary);
+        color: white;
+    }
+    .tab:hover:not(.active) {
+        background: var(--primary-soft);
+        color: var(--primary);
+    }
+    .table-container {
+        overflow-x: auto;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        background: var(--card);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+    .data-table th {
+        padding: 14px 18px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-light);
+        border-bottom: 1px solid var(--border);
+        background: var(--gray-50);
+    }
+    .data-table td {
+        padding: 12px 18px;
+        font-size: 13px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+    }
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+    .data-table tr:hover td {
+        background: var(--gray-50);
+    }
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 40px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .status-soumise { background: #FFFBEB; color: #F79009; }
+    .status-en_analyse { background: #EFF8FF; color: #2E90FA; }
+    .status-approuvee { background: #ECFDF3; color: #12B76A; }
+    .status-decaissee { background: #E8F5ED; color: #2D6A4F; }
+    .status-rejetee { background: #FEF3F2; color: #F04438; }
+    .status-remboursee { background: #E8F5ED; color: #2D6A4F; }
+    .status-active { background: #ECFDF3; color: #12B76A; }
+    .status-expiree { background: #FEF3F2; color: #F04438; }
+    .btn-outline {
+        padding: 5px 12px;
+        border-radius: var(--radius-md);
+        font-size: 11px;
+        font-weight: 600;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .empty-state {
+        text-align: center;
+        padding: 50px 24px;
+        color: var(--text-light);
+    }
+    .stats-mini {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+    .stat-mini {
+        text-align: center;
+        flex: 1;
+    }
+    .stat-mini-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .stat-mini-label {
+        font-size: 11px;
+        color: var(--text-light);
+    }
+</style>
+{% endblock %}
+
+{% block agent_content %}
+<!-- En-tête client -->
+<div class="client-header">
+    <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
+        <div class="client-avatar-large">
+            {{ client.first_name|first|upper }}{{ client.last_name|first|upper }}
+        </div>
+        <div style="flex: 1;">
+            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px; color: var(--text);">{{ client.get_full_name }}</h2>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px;">
+                <span><i class="ti ti-mail"></i> {{ client.email }}</span>
+                <span><i class="ti ti-phone"></i> {{ client.telephone|default:"Non renseigné" }}</span>
+                <span><i class="ti ti-map-pin"></i> {{ client.region|default:"Abidjan" }}</span>
+                <span><i class="ti ti-calendar"></i> Membre depuis {{ client.date_joined|date:"d/m/Y" }}</span>
+            </div>
+            <div class="action-group" style="display: flex; gap: 10px;">
+                <a href="{% url 'chat_support' %}?client={{ client.id }}" class="btn-outline">
+                    <i class="ti ti-message"></i> Contacter
+                </a>
+                <a href="{% url 'demande_credit' %}" class="btn-outline">
+                    <i class="ti ti-credit-card"></i> Nouveau crédit
+                </a>
+                <button class="btn-outline" onclick="window.print()">
+                    <i class="ti ti-printer"></i> Imprimer
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mini statistiques -->
+    <div class="stats-mini">
+        <div class="stat-mini">
+            <div class="stat-mini-value">{{ demandes|length }}</div>
+            <div class="stat-mini-label">Total crédits</div>
+        </div>
+        <div class="stat-mini">
+            <div class="stat-mini-value">{{ demandes|dictsortreversed:"date_soumission"|first|default:"-" }}</div>
+            <div class="stat-mini-label">Dernier crédit</div>
+        </div>
+        <div class="stat-mini">
+            <div class="stat-mini-value">{{ paiements|length }}</div>
+            <div class="stat-mini-label">Paiements effectués</div>
+        </div>
+        <div class="stat-mini">
+            <div class="stat-mini-value">{{ souscriptions|length }}</div>
+            <div class="stat-mini-label">Assurances</div>
+        </div>
+    </div>
+</div>
+
+<!-- Onglets -->
+<div class="tab-container">
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('credits', event)">
+            <i class="ti ti-credit-card"></i> Crédits
+            <span style="background: var(--primary-soft); color: var(--primary); padding: 2px 8px; border-radius: 20px; font-size: 10px;">{{ demandes|length }}</span>
+        </button>
+        <button class="tab" onclick="showTab('assurances', event)">
+            <i class="ti ti-shield"></i> Assurances
+            <span style="background: var(--primary-soft); color: var(--primary); padding: 2px 8px; border-radius: 20px; font-size: 10px;">{{ souscriptions|length }}</span>
+        </button>
+        <button class="tab" onclick="showTab('paiements', event)">
+            <i class="ti ti-wallet"></i> Paiements
+            <span style="background: var(--primary-soft); color: var(--primary); padding: 2px 8px; border-radius: 20px; font-size: 10px;">{{ paiements|length }}</span>
+        </button>
+    </div>
+</div>
+
+<!-- Onglet Crédits -->
+<div id="creditsTab" class="tab-content active">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Montant</th>
+                    <th>Durée</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for demande in demandes %}
+                <tr>
+                    <td><strong>#{{ demande.id }}</strong></td>
+                    <td><strong>{{ demande.montant_demande|floatformat:0 }} FCFA</strong></td>
+                    <td>{{ demande.duree_mois }} mois</td>
+                    <td>{{ demande.motif|truncatechars:30 }}</td>
+                    <td>
+                        <span class="status-badge status-{{ demande.statut }}">
+                            {% if demande.statut == 'soumise' %}<i class="ti ti-clock"></i> En attente
+                            {% elif demande.statut == 'en_analyse' %}<i class="ti ti-loader"></i> En analyse
+                            {% elif demande.statut == 'approuvee' %}<i class="ti ti-check"></i> Approuvée
+                            {% elif demande.statut == 'decaissee' %}<i class="ti ti-circle-check"></i> Décaissée
+                            {% elif demande.statut == 'rejetee' %}<i class="ti ti-x"></i> Rejetée
+                            {% elif demande.statut == 'remboursee' %}<i class="ti ti-circle-check"></i> Remboursée
+                            {% else %}{{ demande.get_statut_display }}{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ demande.date_soumission|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'suivi_demande' demande.id %}" class="btn-outline">
+                            <i class="ti ti-eye"></i> Voir
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="ti ti-credit-card-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        Aucun crédit trouvé
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Onglet Assurances -->
+<div id="assurancesTab" class="tab-content">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Police</th>
+                    <th>Produit</th>
+                    <th>Prime</th>
+                    <th>Souscription</th>
+                    <th>Expiration</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for souscription in souscriptions %}
+                <tr>
+                    <td><strong>{{ souscription.numero_police }}</strong></td>
+                    <td>{{ souscription.produit.nom }}</td>
+                    <td>{{ souscription.produit.prime_mensuelle|floatformat:0 }} FCFA</td>
+                    <td>{{ souscription.date_souscription|date:"d/m/Y" }}</td>
+                    <td>{{ souscription.date_expiration|date:"d/m/Y" }}</td>
+                    <td>
+                        <span class="status-badge {% if souscription.statut == 'active' %}status-approuvee{% elif souscription.statut == 'expiree' %}status-expiree{% else %}status-rejetee{% endif %}">
+                            {% if souscription.statut == 'active' %}<i class="ti ti-circle-check"></i> Active
+                            {% elif souscription.statut == 'expiree' %}<i class="ti ti-alert-triangle"></i> Expirée
+                            {% else %}<i class="ti ti-x"></i> Résiliée{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'mes_assurances' %}" class="btn-outline">
+                            <i class="ti ti-eye"></i> Voir
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="ti ti-shield-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        Aucune assurance trouvée
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Onglet Paiements -->
+<div id="paiementsTab" class="tab-content">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Crédit</th>
+                    <th>Échéance</th>
+                    <th>Montant</th>
+                    <th>Date paiement</th>
+                    <th>Mode</th>
+                    <th>Référence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paiement in paiements %}
+                <tr>
+                    <td><strong>#{{ paiement.demande.id }}</strong></td>
+                    <td>Échéance #{{ paiement.numero }}</td>
+                    <td><strong>{{ paiement.montant_du|floatformat:0 }} FCFA</strong></td>
+                    <td>{{ paiement.date_paiement|date:"d/m/Y" }}</td>
+                    <td>{{ paiement.moyen_paiement|default:"-" }}</td>
+                    <td>{{ paiement.reference_paiement|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="ti ti-receipt-off" style="font-size: 36px; display: block; margin-bottom: 10px;"></i>
+                        Aucun paiement trouvé
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName, event) {
+        // Cacher tous les contenus
+        document.querySelectorAll('.tab-content').forEach(function(tab) {
+            tab.classList.remove('active');
+        });
+        // Enlever la classe active de tous les onglets
+        document.querySelectorAll('.tab').forEach(function(tab) {
+            tab.classList.remove('active');
+        });
+        // Afficher le contenu sélectionné
+        document.getElementById(tabName + 'Tab').classList.add('active');
+        // Activer l'onglet cliqué
+        if (event && event.target) {
+            event.target.classList.add('active');
+        } else {
+            // Fallback si event.target n'est pas disponible
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                if (tab.textContent.includes(tabName)) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

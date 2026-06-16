@@ -1,0 +1,582 @@
+{% extends 'base.html' %}
+
+{% block title %}Souscription assurance{% endblock %}
+{% block page_title %}Nouvelle souscription{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #3B82F6;
+        --primary-dark: #2563EB;
+        --primary-light: #60A5FA;
+        --primary-soft: #EFF6FF;
+        --success: #10B981;
+        --success-soft: #ECFDF5;
+        --warning: #F59E0B;
+        --warning-soft: #FFFBEB;
+        --danger: #EF4444;
+        --danger-soft: #FEF2F2;
+        --gray-50: #F9FAFB;
+        --gray-100: #F3F4F6;
+        --gray-200: #E5E7EB;
+        --gray-300: #D1D5DB;
+        --gray-400: #9CA3AF;
+        --gray-500: #6B7280;
+        --gray-600: #4B5563;
+        --gray-700: #374151;
+        --gray-800: #1F2937;
+        --white: #FFFFFF;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+
+    .subscription-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    /* Lien retour */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gray-500);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 24px;
+        transition: color 0.2s ease;
+    }
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    /* Deux colonnes */
+    .two-columns {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 28px;
+        align-items: start;
+    }
+    @media (max-width: 900px) {
+        .two-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Carte produit */
+    .product-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    .product-header {
+        background: linear-gradient(135deg, var(--gray-800) 0%, var(--gray-700) 100%);
+        padding: 28px;
+        color: var(--white);
+        position: relative;
+        overflow: hidden;
+    }
+    .product-header::after {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 140px;
+        height: 140px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .product-name {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 2;
+    }
+    .product-desc {
+        font-size: 13px;
+        opacity: 0.85;
+        line-height: 1.5;
+        position: relative;
+        z-index: 2;
+    }
+    .product-body {
+        padding: 24px;
+    }
+
+    /* Grille stats */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    @media (max-width: 640px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .stat-card {
+        text-align: center;
+        padding: 12px;
+        background: var(--gray-50);
+        border-radius: var(--radius-md);
+    }
+    .stat-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .stat-label {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin-top: 4px;
+    }
+
+    /* Features */
+    .features-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--gray-600);
+    }
+    .feature-icon {
+        width: 18px;
+        color: var(--primary);
+    }
+
+    /* Dates */
+    .dates-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        padding-top: 20px;
+        border-top: 1px solid var(--gray-100);
+    }
+    @media (max-width: 640px) {
+        .dates-container {
+            grid-template-columns: 1fr;
+        }
+    }
+    .date-box {
+        background: var(--gray-50);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+    }
+    .date-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .date-value {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--gray-800);
+    }
+
+    /* Moyens de paiement */
+    .payment-section {
+        margin-top: 24px;
+    }
+    .payment-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--gray-800);
+        margin-bottom: 16px;
+    }
+    .payment-title svg {
+        color: var(--primary);
+    }
+    .payment-option {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        background: var(--white);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 12px;
+    }
+    .payment-option:hover {
+        border-color: var(--primary-light);
+        background: var(--primary-soft);
+        transform: translateY(-1px);
+    }
+    .payment-option.selected {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        box-shadow: var(--shadow-sm);
+    }
+    .payment-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .payment-icon.om {
+        background: #FEF3C7;
+        color: #D97706;
+    }
+    .payment-icon.wave {
+        background: #E0E7FF;
+        color: #4F46E5;
+    }
+    .payment-icon.mtn {
+        background: #FCE7F3;
+        color: #DB2777;
+    }
+    .payment-info {
+        flex: 1;
+    }
+    .payment-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--gray-800);
+        margin-bottom: 2px;
+    }
+    .payment-sub {
+        font-size: 11px;
+        color: var(--gray-500);
+    }
+    .payment-radio {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--gray-300);
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+    .payment-option.selected .payment-radio {
+        border-color: var(--primary);
+        background: var(--primary);
+        box-shadow: inset 0 0 0 3px var(--white);
+    }
+
+    /* Résumé */
+    .summary-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        position: sticky;
+        top: 80px;
+        box-shadow: var(--shadow-sm);
+    }
+    .summary-header {
+        padding: 18px 20px;
+        background: var(--gray-50);
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: var(--gray-800);
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    .summary-label {
+        color: var(--gray-500);
+        font-size: 14px;
+    }
+    .summary-value {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        background: var(--primary-soft);
+    }
+    .total-label {
+        font-weight: 700;
+        color: var(--primary);
+    }
+    .total-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .security-note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--gray-100);
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+    .form-actions {
+        padding: 20px;
+    }
+
+    /* Boutons */
+    .btn-primary,
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+        margin-bottom: 12px;
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    .btn-outline {
+        background: transparent;
+        border-color: var(--gray-200);
+        color: var(--gray-600);
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="subscription-container">
+    <a href="{% url 'mes_assurances' %}" class="back-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Retour aux assurances
+    </a>
+
+    <div class="two-columns">
+        <!-- Colonne gauche : Détails produit -->
+        <div>
+            <div class="product-card">
+                <div class="product-header">
+                    <div class="product-name">{{ produit.nom|default:"Assurance Vie Simplifiée" }}</div>
+                    <div class="product-desc">{{ produit.description|default:"Protection essentielle au quotidien" }}</div>
+                </div>
+                <div class="product-body">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">{{ produit.capital_garanti|default:produit.prime_mensuelle|floatformat:0 }} FCFA</div>
+                            <div class="stat-label">Capital garanti</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ produit.duree_mois|default:12 }} mois</div>
+                            <div class="stat-label">Durée</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ produit.prime_mensuelle|default:2500 }} FCFA</div>
+                            <div class="stat-label">Prime mensuelle</div>
+                        </div>
+                    </div>
+
+                    <div class="features-list">
+                        <div class="feature">
+                            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            <span>Couverture hospitalisation</span>
+                        </div>
+                        <div class="feature">
+                            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            <span>Assistance téléphonique 24h/24</span>
+                        </div>
+                        <div class="feature">
+                            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            <span>Versement rapide sous 48h</span>
+                        </div>
+                    </div>
+
+                    <div class="dates-container">
+                        <div class="date-box">
+                            <div class="date-label">Date de début</div>
+                            <div class="date-value" id="dateDebut">—</div>
+                        </div>
+                        <div class="date-box">
+                            <div class="date-label">Date de fin</div>
+                            <div class="date-value" id="dateFin">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moyens de paiement -->
+            <div class="payment-section">
+                <div class="payment-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                        <line x1="2" y1="10" x2="22" y2="10"/>
+                    </svg>
+                    Mode de paiement
+                </div>
+
+                <button type="button" class="payment-option selected" onclick="selectPayment(this, 'orange_money')">
+                    <div class="payment-icon om">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <line x1="2" y1="10" x2="22" y2="10"/>
+                        </svg>
+                    </div>
+                    <div class="payment-info">
+                        <div class="payment-name">Orange Money</div>
+                        <div class="payment-sub">Paiement instantané sans frais</div>
+                    </div>
+                    <div class="payment-radio"></div>
+                </button>
+
+                <button type="button" class="payment-option" onclick="selectPayment(this, 'wave')">
+                    <div class="payment-icon wave">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 16.5c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/>
+                            <path d="M2 8.5c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/>
+                        </svg>
+                    </div>
+                    <div class="payment-info">
+                        <div class="payment-name">Wave</div>
+                        <div class="payment-sub">Sans frais supplémentaires</div>
+                    </div>
+                    <div class="payment-radio"></div>
+                </button>
+
+                <button type="button" class="payment-option" onclick="selectPayment(this, 'mtn_momo')">
+                    <div class="payment-icon mtn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="8" y1="12" x2="16" y2="12"/>
+                            <line x1="12" y1="8" x2="12" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="payment-info">
+                        <div class="payment-name">MTN MoMo</div>
+                        <div class="payment-sub">Disponible 24h/24, 7j/7</div>
+                    </div>
+                    <div class="payment-radio"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Colonne droite : Résumé -->
+        <div>
+            <div class="summary-card">
+                <div class="summary-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    Récapitulatif
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">Plan</span>
+                    <span class="summary-value">{{ produit.nom|default:"Assurance Vie" }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Durée</span>
+                    <span class="summary-value">{{ produit.duree_mois|default:12 }} mois</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Fréquence</span>
+                    <span class="summary-value">Mensuelle</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Prime mensuelle</span>
+                    <span class="summary-value" style="color: var(--primary); font-weight: 700;">{{ produit.prime_mensuelle|default:2500 }} FCFA</span>
+                </div>
+
+                <div class="summary-total">
+                    <span class="total-label">À payer maintenant</span>
+                    <span class="total-value">{{ produit.prime_mensuelle|default:2500 }} FCFA</span>
+                </div>
+
+                <div class="security-note">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                    <span>Paiement sécurisé via Mobile Money</span>
+                </div>
+
+                <div class="form-actions">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="moyen_paiement" id="moyenPaiementInput" value="orange_money">
+                        <button type="submit" class="btn-primary">Confirmer la souscription</button>
+                        <a href="{% url 'mes_assurances' %}" class="btn-outline">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Calcul et affichage des dates
+    const debut = new Date();
+    const fin = new Date(debut);
+    const dureeMois = {{ produit.duree_mois|default:12 }};
+    fin.setMonth(fin.getMonth() + dureeMois);
+
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    document.getElementById('dateDebut').textContent = debut.toLocaleDateString('fr-FR', options);
+    document.getElementById('dateFin').textContent = fin.toLocaleDateString('fr-FR', options);
+
+    // Sélection du moyen de paiement
+    function selectPayment(element, method) {
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        document.getElementById('moyenPaiementInput').value = method;
+    }
+</script>
+{% endblock %}

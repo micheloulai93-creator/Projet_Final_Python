@@ -1,0 +1,1236 @@
+{% extends 'base_agent.html' %}
+{% load static %}
+
+{% block title %}Demandes de crédit - COFINANCE CI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ==================== VARIABLES ==================== */
+    :root {
+        --primary: #2D6A4F;
+        --primary-dark: #1E4A36;
+        --primary-light: #40916C;
+        --primary-soft: #D8F3DC;
+        --success: #52B788;
+        --warning: #F4A261;
+        --danger: #E76F51;
+        --info: #6C9EBF;
+        --gray-50: #F8FAF9;
+        --gray-100: #F0F3F1;
+        --gray-200: #E5E9E6;
+        --gray-300: #D1D8D4;
+        --gray-400: #9CA8A2;
+        --gray-500: #6B7A72;
+        --gray-600: #4A5A52;
+        --white: #FFFFFF;
+        --card: #FFFFFF;
+        --border: #E8EDEA;
+        --text: #2D3A34;
+        --text-light: #6B7A72;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 18px;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+        --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,0.06);
+        --shadow-xl: 0 16px 32px rgba(0,0,0,0.1);
+    }
+
+    body.dark-mode {
+        --card: #24312A;
+        --border: #3A4D42;
+        --text: #EDF2EF;
+        --text-light: #B8C5BD;
+        --gray-50: #24312A;
+        --gray-100: #2D3D34;
+    }
+
+    /* ==================== EN-TÊTE ==================== */
+    .page-header {
+        margin-bottom: 24px;
+    }
+    .page-header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-header h1 i {
+        color: var(--primary);
+        font-size: 24px;
+    }
+    .page-header p {
+        color: var(--text-light);
+        font-size: 13px;
+    }
+
+    /* ==================== STATISTIQUES ==================== */
+    .stats-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .stat-box {
+        flex: 1;
+        min-width: 140px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px 18px;
+        transition: all 0.2s ease;
+    }
+    .stat-box:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-light);
+    }
+    .stat-box-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .stat-box-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--primary-soft);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: var(--primary);
+    }
+    .stat-box-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.2;
+    }
+    .stat-box-label {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 4px;
+    }
+    .stat-badge {
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        background: #FFFBEB;
+        color: #F79009;
+    }
+
+    /* ==================== BARRE D'OUTILS ==================== */
+    .toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .search-box {
+        flex: 2;
+        min-width: 220px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 8px 14px;
+    }
+    .search-box i {
+        color: var(--text-light);
+        font-size: 16px;
+    }
+    .search-box input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+    }
+    .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .filter-select {
+        padding: 8px 14px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        color: var(--text);
+        cursor: pointer;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        padding: 8px 16px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text);
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    /* ==================== GRILLE DES CARTES ==================== */
+    .demandes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 20px;
+    }
+    @media (max-width: 900px) {
+        .demandes-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .demande-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+    .demande-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-light);
+    }
+    .card-header {
+        padding: 16px 18px;
+        background: var(--gray-50);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .client-avatar {
+        width: 44px;
+        height: 44px;
+        background: var(--primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: white;
+        flex-shrink: 0;
+    }
+    .client-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .client-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+    .client-contact {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: var(--text-light);
+    }
+    .client-contact span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .montant-chip {
+        background: var(--primary-soft);
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .montant-chip .label {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--primary);
+    }
+    .montant-chip .value {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    /* Corps de la carte */
+    .card-body {
+        padding: 16px 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        border-bottom: 1px solid var(--border);
+    }
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .info-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .info-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
+    .score {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .score-high { background: #E8F5ED; color: #2D6A4F; }
+    .score-medium { background: #FFF8E7; color: #E9B35F; }
+    .score-low { background: #FEF3F2; color: #E76F51; }
+    .document-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Pied de carte */
+    .card-footer {
+        padding: 14px 18px;
+        background: var(--gray-50);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .status-soumise { background: #FFFBEB; color: #F79009; }
+    .status-en_analyse { background: #EFF8FF; color: #2E90FA; }
+    .status-approuvee { background: #ECFDF3; color: #12B76A; }
+    .status-rejetee { background: #FEF3F2; color: #F04438; }
+    .status-decaissee { background: #E8F5ED; color: #2D6A4F; }
+    .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .btn-sm {
+        padding: 6px 14px;
+        border-radius: var(--radius-md);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-sm-primary {
+        background: var(--primary);
+        color: white;
+    }
+    .btn-sm-primary:hover {
+        background: var(--primary-dark);
+    }
+    .btn-sm-success {
+        background: var(--success);
+        color: white;
+    }
+    .btn-sm-success:hover {
+        background: #3d9b6e;
+    }
+    .btn-sm-danger {
+        background: var(--danger);
+        color: white;
+    }
+    .btn-sm-danger:hover {
+        background: #c0392b;
+    }
+    .btn-sm-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+    .btn-sm-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    /* ==================== MODALE DÉTAILS ==================== */
+    .modal-details {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    .modal-details.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .modal-details-content {
+        background: var(--card);
+        border-radius: var(--radius-xl);
+        width: 90%;
+        max-width: 550px;
+        max-height: 85vh;
+        overflow-y: auto;
+        transform: scale(0.95) translateY(20px);
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-xl);
+    }
+    .modal-details.active .modal-details-content {
+        transform: scale(1) translateY(0);
+    }
+    .modal-details-header {
+        padding: 20px 24px;
+        background: var(--gradient-primary);
+        background: var(--primary);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .modal-details-header h3 {
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .modal-details-close {
+        background: rgba(255,255,255,0.2);
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 18px;
+        cursor: pointer;
+        color: white;
+        transition: all 0.2s;
+    }
+    .modal-details-close:hover {
+        background: rgba(255,255,255,0.3);
+        transform: rotate(90deg);
+    }
+    .modal-details-body {
+        padding: 24px;
+    }
+    .detail-section {
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+    }
+    .detail-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    .detail-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    .detail-label {
+        font-size: 13px;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .detail-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+    }
+    .detail-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .modal-footer-buttons {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: var(--gray-50);
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    }
+
+    /* Modal approbation */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1100;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s;
+    }
+    .modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .modal-content {
+        background: var(--card);
+        border-radius: var(--radius-xl);
+        width: 90%;
+        max-width: 480px;
+        transform: scale(0.95);
+        transition: transform 0.2s;
+    }
+    .modal.active .modal-content {
+        transform: scale(1);
+    }
+    .modal-header {
+        padding: 18px 20px;
+        background: var(--primary);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+    .modal-header h3 {
+        font-size: 17px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .modal-close {
+        background: rgba(255,255,255,0.2);
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 18px;
+        cursor: pointer;
+        color: white;
+    }
+    .modal-body {
+        padding: 20px;
+    }
+    .modal-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    .form-group {
+        margin-bottom: 18px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text);
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        color: var(--text);
+        outline: none;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    /* Toast */
+    .toast-msg {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--card);
+        padding: 10px 18px;
+        border-radius: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        z-index: 1200;
+        box-shadow: var(--shadow-md);
+        border-left: 3px solid;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .toast-msg.success { border-left-color: var(--success); color: var(--success); }
+    .toast-msg.error { border-left-color: var(--danger); color: var(--danger); }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 50px 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+    }
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 16px;
+        background: var(--gray-100);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: var(--text-light);
+    }
+</style>
+{% endblock %}
+
+{% block agent_content %}
+<!-- En-tête -->
+<div class="page-header">
+    <h1>
+        <i class="ti ti-credit-card"></i>
+        Demandes de crédit
+    </h1>
+    <p>Gérer les demandes des clients • {{ demandes|length }} demande(s) au total</p>
+</div>
+
+<!-- Statistiques -->
+<div class="stats-row">
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-files"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.total|default:0 }}</div>
+        <div class="stat-box-label">Total demandes</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-hourglass"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.soumises|default:0 }}</div>
+        <div class="stat-box-label">À traiter <span class="stat-badge">priorité</span></div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-search"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.en_analyse|default:0 }}</div>
+        <div class="stat-box-label">En analyse</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-check"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.approuvees|default:0 }}</div>
+        <div class="stat-box-label">Approuvées</div>
+    </div>
+</div>
+
+<!-- Barre d'outils -->
+<div class="toolbar">
+    <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" id="searchClient" placeholder="Rechercher un client...">
+    </div>
+    <div class="filters">
+        <select id="statusFilter" class="filter-select">
+            <option value="">Tous les statuts</option>
+            <option value="soumise">En attente</option>
+            <option value="en_analyse">En analyse</option>
+            <option value="approuvee">Approuvées</option>
+            <option value="rejetee">Rejetées</option>
+            <option value="decaissee">Décaissées</option>
+        </select>
+        <select id="periodFilter" class="filter-select">
+            <option value="all">Toutes périodes</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="week">Cette semaine</option>
+            <option value="month">Ce mois</option>
+        </select>
+        <button class="btn-outline" id="resetFilters">
+            <i class="ti ti-refresh"></i> Réinitialiser
+        </button>
+        <button class="btn-primary" id="exportBtn">
+            <i class="ti ti-download"></i> Exporter Excel
+        </button>
+    </div>
+</div>
+
+<!-- Grille des demandes -->
+<div class="demandes-grid" id="demandesContainer">
+    {% for demande in demandes %}
+    <div class="demande-card" 
+         data-id="{{ demande.id }}"
+         data-client-nom="{{ demande.client.first_name }} {{ demande.client.last_name }}"
+         data-client-email="{{ demande.client.email }}"
+         data-client-tel="{{ demande.client.telephone|default:'Non renseigné' }}"
+         data-montant="{{ demande.montant_demande|floatformat:0 }}"
+         data-montant-approuve="{{ demande.montant_approuve|floatformat:0|default:'Non défini' }}"
+         data-duree="{{ demande.duree_mois }}"
+         data-motif="{{ demande.motif }}"
+         data-taux="{{ demande.taux_interet }}"
+         data-score="{{ demande.score_eligibilite }}"
+         data-date-soumission="{{ demande.date_soumission|date:'d/m/Y à H:i' }}"
+         data-statut="{{ demande.statut }}"
+         data-commentaire="{{ demande.commentaire_agent|default:'Aucun commentaire' }}"
+         data-document="{% if demande.piece_justificative %}{{ demande.piece_justificative.url }}{% endif %}">
+        
+        <div class="card-header">
+            <div class="client-avatar">
+                <i class="ti ti-user"></i>
+            </div>
+            <div class="client-info">
+                <div class="client-name">{{ demande.client.first_name }} {{ demande.client.last_name }}</div>
+                <div class="client-contact">
+                    <span><i class="ti ti-mail"></i> {{ demande.client.email }}</span>
+                    {% if demande.client.telephone %}
+                    <span><i class="ti ti-phone"></i> {{ demande.client.telephone }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="montant-chip">
+                <div class="label">Montant</div>
+                <div class="value">{{ demande.montant_demande|floatformat:0 }} FCFA</div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="info-item">
+                <div class="info-label"><i class="ti ti-calendar"></i> Date soumission</div>
+                <div class="info-value">{{ demande.date_soumission|date:"d/m/Y à H:i" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label"><i class="ti ti-chart-bar"></i> Score éligibilité</div>
+                <div class="info-value">
+                    {% if demande.score_eligibilite >= 70 %}
+                    <span class="score score-high"><i class="ti ti-circle-check"></i> {{ demande.score_eligibilite }}/100</span>
+                    {% elif demande.score_eligibilite >= 40 %}
+                    <span class="score score-medium"><i class="ti ti-chart-bar"></i> {{ demande.score_eligibilite }}/100</span>
+                    {% else %}
+                    <span class="score score-low"><i class="ti ti-alert-triangle"></i> {{ demande.score_eligibilite }}/100</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label"><i class="ti ti-file-text"></i> Motif</div>
+                <div class="info-value">{{ demande.motif|truncatechars:35 }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label"><i class="ti ti-clock"></i> Durée</div>
+                <div class="info-value">{{ demande.duree_mois }} mois</div>
+            </div>
+            {% if demande.piece_justificative %}
+            <div class="info-item">
+                <div class="info-label"><i class="ti ti-file"></i> Document</div>
+                <div class="info-value">
+                    <a href="{{ demande.piece_justificative.url }}" target="_blank" class="document-link">
+                        <i class="ti ti-eye"></i> Voir pièce jointe
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-footer">
+            <div>
+                <span class="status status-{{ demande.statut }}">
+                    {% if demande.statut == 'soumise' %}<i class="ti ti-clock"></i> En attente
+                    {% elif demande.statut == 'en_analyse' %}<i class="ti ti-loader"></i> En analyse
+                    {% elif demande.statut == 'approuvee' %}<i class="ti ti-check"></i> Approuvée
+                    {% elif demande.statut == 'rejetee' %}<i class="ti ti-x"></i> Rejetée
+                    {% elif demande.statut == 'decaissee' %}<i class="ti ti-circle-check"></i> Décaissée
+                    {% endif %}
+                </span>
+            </div>
+            <div class="actions">
+                {% if demande.statut == 'soumise' %}
+                <button class="btn-sm btn-sm-primary" onclick="changerStatut({{ demande.id }}, 'en_analyse')">
+                    <i class="ti ti-search"></i> Analyser
+                </button>
+                {% elif demande.statut == 'en_analyse' %}
+                <button class="btn-sm btn-sm-success" onclick="ouvrirModalApprobation({{ demande.id }}, '{{ demande.montant_demande|floatformat:0 }}')">
+                    <i class="ti ti-check"></i> Approuver
+                </button>
+                <button class="btn-sm btn-sm-danger" onclick="rejeterDemande({{ demande.id }})">
+                    <i class="ti ti-x"></i> Rejeter
+                </button>
+                <button class="btn-sm btn-sm-outline" onclick="openDetailsModal(this)">
+                    <i class="ti ti-eye"></i> Détails
+                </button>
+                {% elif demande.statut == 'approuvee' %}
+                <button class="btn-sm btn-sm-primary" onclick="changerStatut({{ demande.id }}, 'decaissee')">
+                    <i class="ti ti-credit-card"></i> Décaisser
+                </button>
+                <button class="btn-sm btn-sm-outline" onclick="openDetailsModal(this)">
+                    <i class="ti ti-eye"></i> Détails
+                </button>
+                {% else %}
+                <button class="btn-sm btn-sm-outline" onclick="openDetailsModal(this)">
+                    <i class="ti ti-eye"></i> Voir dossier
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="ti ti-credit-card-off"></i></div>
+        <div style="font-weight: 600; margin-bottom: 5px;">Aucune demande</div>
+        <div style="font-size: 13px; color: var(--text-light);">Aucune demande trouvée</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- MODALE DÉTAILS -->
+<div id="detailsModal" class="modal-details">
+    <div class="modal-details-content">
+        <div class="modal-details-header">
+            <h3><i class="ti ti-file-text"></i> Détails de la demande</h3>
+            <button class="modal-details-close" onclick="closeDetailsModal()">×</button>
+        </div>
+        <div class="modal-details-body">
+            <!-- Client -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <i class="ti ti-user"></i> Informations client
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-user"></i> Nom complet</span>
+                    <span class="detail-value" id="detailClientNom">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-mail"></i> Email</span>
+                    <span class="detail-value" id="detailClientEmail">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-phone"></i> Téléphone</span>
+                    <span class="detail-value" id="detailClientTel">-</span>
+                </div>
+            </div>
+
+            <!-- Crédit -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <i class="ti ti-credit-card"></i> Informations crédit
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-calendar"></i> Date soumission</span>
+                    <span class="detail-value" id="detailDate">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-chart-bar"></i> Score éligibilité</span>
+                    <span class="detail-value" id="detailScore">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-file-text"></i> Motif</span>
+                    <span class="detail-value" id="detailMotif">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-clock"></i> Durée</span>
+                    <span class="detail-value" id="detailDuree">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-percent"></i> Taux d'intérêt</span>
+                    <span class="detail-value" id="detailTaux">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-credit-card"></i> Montant demandé</span>
+                    <span class="detail-value" id="detailMontant">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-check"></i> Montant approuvé</span>
+                    <span class="detail-value" id="detailMontantApprouve">-</span>
+                </div>
+            </div>
+
+            <!-- Statut -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <i class="ti ti-info-circle"></i> Statut et commentaire
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-flag"></i> Statut actuel</span>
+                    <span class="detail-value" id="detailStatut">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-message"></i> Commentaire agent</span>
+                    <span class="detail-value" id="detailCommentaire">-</span>
+                </div>
+            </div>
+
+            <!-- Document -->
+            <div class="detail-section" id="detailDocumentSection" style="display: none;">
+                <div class="detail-section-title">
+                    <i class="ti ti-file"></i> Document joint
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="ti ti-file"></i> Pièce jointe</span>
+                    <span class="detail-value"><a href="#" id="detailDocumentLink" target="_blank" class="document-link"><i class="ti ti-eye"></i> Voir le document</a></span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-buttons">
+            <button class="btn-sm btn-sm-outline" onclick="closeDetailsModal()">
+                <i class="ti ti-x"></i> Fermer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal approbation -->
+<div id="approbationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="ti ti-check-circle"></i> Approuver la demande</h3>
+            <button class="modal-close" onclick="fermerModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Montant approuvé (FCFA)</label>
+                <input type="number" id="montantApprouve" class="form-control" step="10000">
+            </div>
+            <div class="form-group">
+                <label>Taux d'intérêt (%)</label>
+                <input type="number" id="tauxInteret" value="12" class="form-control" step="0.5">
+            </div>
+            <div class="form-group">
+                <label>Commentaire (optionnel)</label>
+                <textarea id="commentaireAgent" class="form-control" rows="3" placeholder="Ajoutez une remarque..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-sm btn-sm-outline" onclick="fermerModal()">Annuler</button>
+            <button class="btn-sm btn-sm-success" id="confirmApprobation">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let demandeEnCours = null;
+
+    function getCSRFToken() {
+        const name = 'csrftoken=';
+        const cookie = document.cookie || '';
+        const found = cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name));
+        return found ? found.substring(name.length) : null;
+    }
+
+    function showToast(message, type) {
+        const existing = document.querySelector('.toast-msg');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = `toast-msg ${type}`;
+        toast.innerHTML = `<i class="ti ti-${type === 'success' ? 'circle-check' : 'circle-x'}"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    function changerStatut(demandeId, nouveauStatut) {
+        fetch(`/api/credits/${demandeId}/statut/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ statut: nouveauStatut }),
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'ok') {
+                showToast('Statut mis à jour', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.error || 'Erreur', 'error');
+            }
+        })
+        .catch(() => showToast('Erreur réseau', 'error'));
+    }
+
+    function ouvrirModalApprobation(demandeId, montantDemande) {
+        demandeEnCours = demandeId;
+        document.getElementById('montantApprouve').value = montantDemande;
+        document.getElementById('tauxInteret').value = 12;
+        document.getElementById('commentaireAgent').value = '';
+        document.getElementById('approbationModal').classList.add('active');
+    }
+
+    function rejeterDemande(demandeId) {
+        if (confirm('Confirmer le rejet de cette demande ?')) {
+            changerStatut(demandeId, 'rejetee');
+        }
+    }
+
+    function fermerModal() {
+        document.getElementById('approbationModal').classList.remove('active');
+        demandeEnCours = null;
+    }
+
+    document.getElementById('confirmApprobation').onclick = function() {
+        if (!demandeEnCours) return;
+        const montant = document.getElementById('montantApprouve').value;
+        const taux = document.getElementById('tauxInteret').value;
+        const commentaire = document.getElementById('commentaireAgent').value;
+        fetch(`/api/credits/${demandeEnCours}/statut/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                statut: 'approuvee',
+                montant_approuve: montant,
+                taux_interet: taux,
+                commentaire_agent: commentaire
+            }),
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'ok') {
+                showToast('Demande approuvée', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.error || 'Erreur', 'error');
+            }
+        })
+        .catch(() => showToast('Erreur réseau', 'error'));
+        fermerModal();
+    };
+
+    // ==================== OUVERTURE MODALE DÉTAILS ====================
+    function openDetailsModal(button) {
+        const card = button.closest('.demande-card');
+        
+        // Récupérer les données depuis les attributs data-*
+        const clientNom = card.getAttribute('data-client-nom') || '-';
+        const clientEmail = card.getAttribute('data-client-email') || '-';
+        const clientTel = card.getAttribute('data-client-tel') || '-';
+        const dateSoumission = card.getAttribute('data-date-soumission') || '-';
+        const score = card.getAttribute('data-score') || '0';
+        const motif = card.getAttribute('data-motif') || '-';
+        const duree = card.getAttribute('data-duree') || '-';
+        const taux = card.getAttribute('data-taux') || '12';
+        const montant = card.getAttribute('data-montant') || '0';
+        const montantApprouve = card.getAttribute('data-montant-approuve') || 'Non défini';
+        const statut = card.getAttribute('data-statut') || '-';
+        const commentaire = card.getAttribute('data-commentaire') || 'Aucun commentaire';
+        const documentUrl = card.getAttribute('data-document');
+        
+        // Afficher les valeurs dans la modale
+        document.getElementById('detailClientNom').innerHTML = clientNom;
+        document.getElementById('detailClientEmail').innerHTML = clientEmail;
+        document.getElementById('detailClientTel').innerHTML = clientTel;
+        document.getElementById('detailDate').innerHTML = dateSoumission;
+        
+        // Score avec badge
+        let scoreHtml = '';
+        if (parseInt(score) >= 70) {
+            scoreHtml = `<span class="score score-high"><i class="ti ti-circle-check"></i> ${score}/100</span>`;
+        } else if (parseInt(score) >= 40) {
+            scoreHtml = `<span class="score score-medium"><i class="ti ti-chart-bar"></i> ${score}/100</span>`;
+        } else {
+            scoreHtml = `<span class="score score-low"><i class="ti ti-alert-triangle"></i> ${score}/100</span>`;
+        }
+        document.getElementById('detailScore').innerHTML = scoreHtml;
+        
+        document.getElementById('detailMotif').innerHTML = motif;
+        document.getElementById('detailDuree').innerHTML = duree + ' mois';
+        document.getElementById('detailTaux').innerHTML = taux + '%';
+        document.getElementById('detailMontant').innerHTML = parseInt(montant).toLocaleString('fr-FR') + ' FCFA';
+        document.getElementById('detailMontantApprouve').innerHTML = montantApprouve !== 'Non défini' ? parseInt(montantApprouve).toLocaleString('fr-FR') + ' FCFA' : montantApprouve;
+        
+        // Statut avec badge
+        let statutHtml = '';
+        switch(statut) {
+            case 'soumise':
+                statutHtml = '<span class="status status-soumise"><i class="ti ti-clock"></i> En attente</span>';
+                break;
+            case 'en_analyse':
+                statutHtml = '<span class="status status-en_analyse"><i class="ti ti-loader"></i> En analyse</span>';
+                break;
+            case 'approuvee':
+                statutHtml = '<span class="status status-approuvee"><i class="ti ti-check"></i> Approuvée</span>';
+                break;
+            case 'rejetee':
+                statutHtml = '<span class="status status-rejetee"><i class="ti ti-x"></i> Rejetée</span>';
+                break;
+            case 'decaissee':
+                statutHtml = '<span class="status status-decaissee"><i class="ti ti-circle-check"></i> Décaissée</span>';
+                break;
+            default:
+                statutHtml = statut;
+        }
+        document.getElementById('detailStatut').innerHTML = statutHtml;
+        document.getElementById('detailCommentaire').innerHTML = commentaire;
+        
+        // Document
+        if (documentUrl && documentUrl !== 'None') {
+            document.getElementById('detailDocumentSection').style.display = 'block';
+            document.getElementById('detailDocumentLink').href = documentUrl;
+        } else {
+            document.getElementById('detailDocumentSection').style.display = 'none';
+        }
+        
+        // Ouvrir la modale
+        document.getElementById('detailsModal').classList.add('active');
+    }
+
+    function closeDetailsModal() {
+        document.getElementById('detailsModal').classList.remove('active');
+    }
+
+    // Fermer la modale en cliquant en dehors
+    document.getElementById('detailsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDetailsModal();
+        }
+    });
+
+    // Filtres
+    function filtrerDemandes() {
+        const search = document.getElementById('searchClient').value.toLowerCase();
+        const status = document.getElementById('statusFilter').value;
+        const period = document.getElementById('periodFilter').value;
+        const today = new Date();
+        const weekStart = new Date(today);
+        weekStart.setDate(today.getDate() - today.getDay());
+
+        document.querySelectorAll('.demande-card').forEach(card => {
+            let show = true;
+            const client = card.getAttribute('data-client-nom')?.toLowerCase() || '';
+            const cardStatus = card.getAttribute('data-statut');
+            const cardDate = new Date(card.getAttribute('data-date-soumission')?.split(' ')[0].split('/').reverse().join('-') || today);
+
+            if (search && !client.includes(search)) show = false;
+            if (status && cardStatus !== status) show = false;
+            if (period === 'today' && cardDate.toDateString() !== today.toDateString()) show = false;
+            else if (period === 'week' && cardDate < weekStart) show = false;
+            else if (period === 'month' && (cardDate.getMonth() !== today.getMonth() || cardDate.getFullYear() !== today.getFullYear())) show = false;
+
+            card.style.display = show ? '' : 'none';
+        });
+    }
+
+    function resetFilters() {
+        document.getElementById('searchClient').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('periodFilter').value = 'all';
+        filtrerDemandes();
+    }
+
+    document.getElementById('searchClient').addEventListener('input', filtrerDemandes);
+    document.getElementById('statusFilter').addEventListener('change', filtrerDemandes);
+    document.getElementById('periodFilter').addEventListener('change', filtrerDemandes);
+    document.getElementById('resetFilters').addEventListener('click', resetFilters);
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        window.location.href = '/export/demandes/';
+    });
+</script>
+{% endblock %}

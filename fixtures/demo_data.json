@@ -1,0 +1,214 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 1,
+    "fields": {
+      "username": "admin",
+      "password": "pbkdf2_sha256$260000$8x9jKq2LmNpQ$abc123def456",
+      "email": "admin@cofinance.ci",
+      "first_name": "Admin",
+      "last_name": "COFINANCE",
+      "role": "admin",
+      "is_superuser": true,
+      "is_staff": true,
+      "is_active": true,
+      "telephone": "+2250505050505",
+      "region": "Abidjan",
+      "date_joined": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 2,
+    "fields": {
+      "username": "marie.agent",
+      "password": "pbkdf2_sha256$260000$8x9jKq2LmNpQ$abc123def456",
+      "email": "marie.traore@cofinance.ci",
+      "first_name": "Marie",
+      "last_name": "Traoré",
+      "role": "agent",
+      "is_active": true,
+      "telephone": "+2250707070707",
+      "region": "Abidjan",
+      "date_joined": "2026-01-15T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 3,
+    "fields": {
+      "username": "jean.client",
+      "password": "pbkdf2_sha256$260000$8x9jKq2LmNpQ$abc123def456",
+      "email": "jean.kone@example.com",
+      "first_name": "Jean",
+      "last_name": "Koné",
+      "role": "client",
+      "is_active": true,
+      "telephone": "+2250101010101",
+      "region": "Abidjan",
+      "date_joined": "2026-02-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 4,
+    "fields": {
+      "username": "fatou.client",
+      "password": "pbkdf2_sha256$260000$8x9jKq2LmNpQ$abc123def456",
+      "email": "fatou.diallo@example.com",
+      "first_name": "Fatou",
+      "last_name": "Diallo",
+      "role": "client",
+      "is_active": true,
+      "telephone": "+2250202020202",
+      "region": "Bouaké",
+      "date_joined": "2026-02-15T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 5,
+    "fields": {
+      "username": "amadou.client",
+      "password": "pbkdf2_sha256$260000$8x9jKq2LmNpQ$abc123def456",
+      "email": "amadou.keita@example.com",
+      "first_name": "Amadou",
+      "last_name": "Keita",
+      "role": "client",
+      "is_active": true,
+      "telephone": "+2250303030303",
+      "region": "Daloa",
+      "date_joined": "2026-03-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "credits.demandemicrocredit",
+    "pk": 1,
+    "fields": {
+      "client": 3,
+      "montant_demande": "150000.00",
+      "duree_mois": 6,
+      "motif": "Achat équipement informatique",
+      "statut": "decaissee",
+      "taux_interet": "12.00",
+      "score_eligibilite": "85.00",
+      "montant_approuve": "150000.00",
+      "date_soumission": "2026-03-01T10:30:00Z",
+      "date_decaissement": "2026-03-05"
+    }
+  },
+  {
+    "model": "credits.demandemicrocredit",
+    "pk": 2,
+    "fields": {
+      "client": 3,
+      "montant_demande": "500000.00",
+      "duree_mois": 12,
+      "motif": "Agrandissement boutique",
+      "statut": "en_analyse",
+      "taux_interet": "12.00",
+      "score_eligibilite": "72.00",
+      "date_soumission": "2026-06-01T09:15:00Z"
+    }
+  },
+  {
+    "model": "credits.demandemicrocredit",
+    "pk": 3,
+    "fields": {
+      "client": 4,
+      "montant_demande": "250000.00",
+      "duree_mois": 8,
+      "motif": "Achat matériel agricole",
+      "statut": "soumise",
+      "taux_interet": "12.00",
+      "score_eligibilite": "68.00",
+      "date_soumission": "2026-06-05T14:20:00Z"
+    }
+  },
+  {
+    "model": "credits.demandemicrocredit",
+    "pk": 4,
+    "fields": {
+      "client": 5,
+      "montant_demande": "1000000.00",
+      "duree_mois": 24,
+      "motif": "Achat véhicule",
+      "statut": "soumise",
+      "taux_interet": "12.00",
+      "score_eligibilite": "55.00",
+      "date_soumission": "2026-06-07T11:00:00Z"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 1,
+    "fields": {
+      "demande": 1,
+      "numero": 1,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-04-05",
+      "statut": "payee",
+      "date_paiement": "2026-04-03",
+      "moyen_paiement": "Mobile Money"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 2,
+    "fields": {
+      "demande": 1,
+      "numero": 2,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-05-05",
+      "statut": "payee",
+      "date_paiement": "2026-05-04",
+      "moyen_paiement": "Mobile Money"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 3,
+    "fields": {
+      "demande": 1,
+      "numero": 3,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-06-05",
+      "statut": "payee",
+      "date_paiement": "2026-06-03",
+      "moyen_paiement": "Mobile Money"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 4,
+    "fields": {
+      "demande": 1,
+      "numero": 4,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-07-05",
+      "statut": "en_attente"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 5,
+    "fields": {
+      "demande": 1,
+      "numero": 5,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-08-05",
+      "statut": "en_attente"
+    }
+  },
+  {
+    "model": "credits.echeance",
+    "pk": 6,
+    "fields": {
+      "demande": 1,
+      "numero": 6,
+      "montant_du": "25833.33",
+      "date_echeance": "2026-09-05",
+      "statut": "en_attente"
+    }
+  }
+]

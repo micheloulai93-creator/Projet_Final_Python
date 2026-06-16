@@ -1,0 +1,211 @@
+{% extends 'base_agent.html' %}
+
+{% block title %}Tableau de bord - Agent{% endblock %}
+
+{% block agent_content %}
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon primary">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ demandes_attente_count|default:0 }}</div>
+        <div class="kpi-label">Demandes en attente</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon warning">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ echeances_impayees_count|default:0 }}</div>
+        <div class="kpi-label">Échéances impayées</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon success">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ taux_recouvrement|default:0 }}%</div>
+        <div class="kpi-label">Taux de recouvrement</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon danger">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ messages_non_lus|default:0 }}</div>
+        <div class="kpi-label">Messages non lus</div>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Montant</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for demande in demandes_recentes %}
+            <tr>
+                <td>{{ demande.client.first_name }} {{ demande.client.last_name }}</td>
+                <td>{{ demande.montant_demande|floatformat:0 }} FCFA</td>
+                <td>{{ demande.date_soumission|date:"d/m/Y" }}</td>
+                <td>
+                    <span class="status-badge status-{{ demande.statut }}">
+                        {{ demande.get_statut_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'agent_demandes' %}" class="btn btn-outline btn-sm">Voir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">Aucune demande récente</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+@media (max-width: 900px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 480px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.kpi-card {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 16px 20px;
+    transition: all 0.2s ease;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.kpi-icon.primary { background: #EFF8FF; color: #2E90FA; }
+.kpi-icon.success { background: #ECFDF3; color: #12B76A; }
+.kpi-icon.warning { background: #FFFAEB; color: #F79009; }
+.kpi-icon.danger { background: #FEF3F2; color: #F04438; }
+.kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+}
+.kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+.table-container {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+}
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.data-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+}
+.data-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--navy);
+    border-bottom: 1px solid var(--line);
+}
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+.data-table tr:hover td {
+    background: var(--bg);
+}
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.status-soumise { background: #FFFAEB; color: #F79009; }
+.status-en_analyse { background: #EFF8FF; color: #2E90FA; }
+.status-approuvee { background: #ECFDF3; color: #12B76A; }
+.status-rejetee { background: #FEF3F2; color: #F04438; }
+.status-decaissee { background: #ECFDF3; color: #12B76A; }
+.btn-outline {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: white;
+    border: 1px solid var(--line);
+    color: var(--navy);
+    text-decoration: none;
+}
+.btn-outline:hover {
+    border-color: #16A34A;
+    color: #16A34A;
+}
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+}
+</style>
+{% endblock %}

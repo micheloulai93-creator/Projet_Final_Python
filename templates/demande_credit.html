@@ -1,0 +1,857 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouvelle demande de crédit{% endblock %}
+{% block page_title %}Nouveau crédit{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #3B82F6;
+        --primary-dark: #2563EB;
+        --primary-light: #60A5FA;
+        --primary-soft: #EFF6FF;
+        --secondary: #8B5CF6;
+        --secondary-soft: #F5F3FF;
+        --success: #10B981;
+        --success-soft: #ECFDF5;
+        --warning: #F59E0B;
+        --warning-soft: #FFFBEB;
+        --danger: #EF4444;
+        --danger-soft: #FEF2F2;
+        --gray-50: #F9FAFB;
+        --gray-100: #F3F4F6;
+        --gray-200: #E5E7EB;
+        --gray-300: #D1D5DB;
+        --gray-400: #9CA3AF;
+        --gray-500: #6B7280;
+        --gray-600: #4B5563;
+        --gray-700: #374151;
+        --gray-800: #1F2937;
+        --gray-900: #111827;
+        --white: #FFFFFF;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+
+    /* Steps */
+    .steps-container {
+        max-width: 720px;
+        margin: 0 auto 32px;
+    }
+    .steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        position: relative;
+    }
+    .step-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--white);
+        border: 2px solid var(--gray-200);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--gray-400);
+        transition: all 0.25s ease;
+        z-index: 2;
+    }
+    .step.active .step-icon {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--white);
+        box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    .step.completed .step-icon {
+        border-color: var(--success);
+        background: var(--success);
+        color: var(--white);
+    }
+    .step-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gray-400);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .step.active .step-label {
+        color: var(--primary);
+    }
+    .step.completed .step-label {
+        color: var(--success);
+    }
+    .step-line {
+        position: absolute;
+        top: 22px;
+        left: calc(50% + 24px);
+        right: calc(-50% + 24px);
+        height: 2px;
+        background: var(--gray-200);
+        z-index: 1;
+    }
+    .step:last-child .step-line {
+        display: none;
+    }
+
+    /* Form Card */
+    .form-card {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+    .form-header {
+        padding: 24px 28px;
+        border-bottom: 1px solid var(--gray-100);
+        background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%);
+    }
+    .form-header h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 6px;
+    }
+    .form-header p {
+        font-size: 13px;
+        color: var(--gray-500);
+    }
+    .form-body {
+        padding: 28px;
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 28px;
+    }
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 12px;
+    }
+    .form-label svg {
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    /* Amount Slider */
+    .amount-value {
+        text-align: center;
+        margin-bottom: 16px;
+    }
+    .amount-number {
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: -1px;
+    }
+    .amount-label {
+        font-size: 14px;
+        color: var(--gray-500);
+        margin-left: 4px;
+    }
+    input[type="range"] {
+        width: 100%;
+        height: 6px;
+        -webkit-appearance: none;
+        background: var(--gray-200);
+        border-radius: 3px;
+        outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary);
+        cursor: pointer;
+        box-shadow: 0 0 0 4px var(--primary-soft);
+        border: none;
+    }
+    input[type="range"]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary);
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    .amount-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+
+    /* Duration Pills */
+    .duration-pills {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .duration-pill {
+        flex: 1;
+        padding: 12px 16px;
+        text-align: center;
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        color: var(--gray-700);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .duration-pill:hover {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        color: var(--primary);
+    }
+    .duration-pill.selected {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    /* Select */
+    .form-select-custom {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        color: var(--gray-700);
+        background: var(--white);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .form-select-custom:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .is-invalid {
+        border-color: var(--danger) !important;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+        border: 2px dashed var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: var(--gray-50);
+    }
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        transform: translateY(-1px);
+    }
+    .upload-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        background: var(--primary-soft);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+    }
+    .upload-title {
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 4px;
+    }
+    .upload-sub {
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+    .file-name {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--success);
+        font-weight: 500;
+    }
+
+    /* Recap */
+    .recap-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    .recap-row:last-child {
+        border-bottom: none;
+    }
+    .recap-label {
+        color: var(--gray-500);
+        font-size: 14px;
+    }
+    .recap-value {
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+    .recap-value.highlight {
+        color: var(--primary);
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    /* Checkbox */
+    .checkbox-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        background: var(--primary-soft);
+        border-radius: var(--radius-md);
+        margin-top: 20px;
+    }
+    .checkbox-container input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+    .checkbox-container label {
+        font-size: 13px;
+        color: var(--gray-600);
+        line-height: 1.4;
+    }
+
+    /* Navigation Buttons */
+    .nav-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--gray-100);
+    }
+    .btn {
+        padding: 12px 28px;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        font-size: 14px;
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    .btn-outline {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        color: var(--gray-600);
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Error States */
+    .error-message {
+        background: var(--danger-soft);
+        color: var(--danger);
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+    }
+    .inline-error {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--danger);
+    }
+
+    /* Loading */
+    .loading {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+        .form-header, .form-body {
+            padding: 20px;
+        }
+        .duration-pill {
+            min-width: 100%;
+        }
+        .nav-buttons {
+            flex-direction: column-reverse;
+        }
+        .nav-buttons .btn {
+            width: 100%;
+            text-align: center;
+        }
+        .step-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+        }
+        .step-line {
+            top: 19px;
+            left: calc(50% + 20px);
+            right: calc(-50% + 20px);
+        }
+        .step-label {
+            font-size: 10px;
+        }
+        .recap-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+        .recap-value.highlight {
+            font-size: 18px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .amount-number {
+            font-size: 28px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="steps-container">
+    <div class="steps">
+        <div class="step active" id="step1Indicator">
+            <div class="step-icon">1</div>
+            <div class="step-label">Informations</div>
+            <div class="step-line"></div>
+        </div>
+        <div class="step" id="step2Indicator">
+            <div class="step-icon">2</div>
+            <div class="step-label">Documents</div>
+            <div class="step-line"></div>
+        </div>
+        <div class="step" id="step3Indicator">
+            <div class="step-icon">3</div>
+            <div class="step-label">Confirmation</div>
+            <div class="step-line"></div>
+        </div>
+    </div>
+</div>
+
+<div class="form-card">
+    <form id="creditForm" method="POST" action="{% url 'demande_credit' %}" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- ETAPE 1 : Informations -->
+        <div id="step1">
+            <div class="form-header">
+                <h2>Informations du crédit</h2>
+                <p>Remplissez les détails de votre demande</p>
+            </div>
+            <div class="form-body">
+                {% if form.errors %}
+                <div class="error-message">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>Veuillez corriger les erreurs ci-dessous</span>
+                </div>
+                {% endif %}
+
+                <!-- Montant -->
+                <div class="form-group">
+                    <div class="form-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        Montant du crédit
+                    </div>
+                    <div class="amount-value">
+                        <span class="amount-number" id="montantValue">50 000</span>
+                        <span class="amount-label">FCFA</span>
+                    </div>
+                    <input type="range" id="montantSlider" name="montant_range" min="10000" max="500000" step="5000" value="50000">
+                    <div class="amount-labels">
+                        <span>10 000 FCFA</span>
+                        <span>500 000 FCFA</span>
+                    </div>
+                    <input type="hidden" name="montant" id="hiddenMontant" value="50000">
+                </div>
+
+                <!-- Duree -->
+                <div class="form-group">
+                    <div class="form-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        Duree du prêt
+                    </div>
+                    <div class="duration-pills" id="durationPills">
+                        <button type="button" class="duration-pill" data-d="1">1 mois</button>
+                        <button type="button" class="duration-pill" data-d="3">3 mois</button>
+                        <button type="button" class="duration-pill selected" data-d="6">6 mois</button>
+                        <button type="button" class="duration-pill" data-d="12">12 mois</button>
+                    </div>
+                    <input type="hidden" name="duree_mois" id="hiddenDuree" value="6">
+                </div>
+
+                <!-- Motif -->
+                <div class="form-group">
+                    <div class="form-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        Objet du crédit
+                    </div>
+                    <select id="objetCredit" name="motif" class="form-select-custom" required>
+                        <option value="">Sélectionnez un motif</option>
+                        <option value="Commerce">Commerce</option>
+                        <option value="Agriculture">Agriculture</option>
+                        <option value="Services">Services</option>
+                        <option value="Achat equipement">Achat d'équipement</option>
+                        <option value="Sante">Santé</option>
+                        <option value="Education">Éducation</option>
+                        <option value="Logement">Logement</option>
+                    </select>
+                    <div class="inline-error" id="objetError" style="display: none;">Veuillez sélectionner un motif</div>
+                </div>
+
+                <div class="nav-buttons">
+                    <div></div>
+                    <button type="button" class="btn btn-primary" onclick="nextStep()">
+                        Continuer
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 6px;">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ETAPE 2 : Documents -->
+        <div id="step2" style="display: none;">
+            <div class="form-header">
+                <h2>Documents justificatifs</h2>
+                <p>Ajoutez une pièce d'identité ou justificatif</p>
+            </div>
+            <div class="form-body">
+                <div class="form-group">
+                    <div class="form-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        Pièce justificative
+                    </div>
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="16 16 12 12 8 16"/>
+                                <line x1="12" y1="12" x2="12" y2="21"/>
+                                <path d="M20 20a4 4 0 0 0 0-8"/>
+                                <path d="M4 20a4 4 0 0 1 0-8"/>
+                                <polyline points="8 8 12 4 16 8"/>
+                            </svg>
+                        </div>
+                        <div class="upload-title">Cliquez ou glissez un fichier</div>
+                        <div class="upload-sub">PDF, JPG, PNG (Max 5 Mo)</div>
+                        <div id="fileName" class="file-name"></div>
+                    </div>
+                    <input type="file" id="pieceJustificative" name="piece_justificative" style="display: none;" accept=".pdf,.jpg,.jpeg,.png">
+                    <div class="inline-error" id="fileError" style="display: none;">Veuillez joindre un document</div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-outline" onclick="prevStep()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                        Retour
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep()">
+                        Continuer
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 6px;">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ETAPE 3 : Confirmation -->
+        <div id="step3" style="display: none;">
+            <div class="form-header">
+                <h2>Confirmation de la demande</h2>
+                <p>Vérifiez vos informations avant validation</p>
+            </div>
+            <div class="form-body">
+                <div class="recap-row">
+                    <span class="recap-label">Montant</span>
+                    <span class="recap-value" id="recapMontant">50 000 FCFA</span>
+                </div>
+                <div class="recap-row">
+                    <span class="recap-label">Durée</span>
+                    <span class="recap-value" id="recapDuree">6 mois</span>
+                </div>
+                <div class="recap-row">
+                    <span class="recap-label">Objet</span>
+                    <span class="recap-value" id="recapObjet">-</span>
+                </div>
+                <div class="recap-row">
+                    <span class="recap-label">Taux d'intérêt</span>
+                    <span class="recap-value">12% par an</span>
+                </div>
+                <div class="recap-row">
+                    <span class="recap-label">Mensualité estimée</span>
+                    <span class="recap-value highlight" id="recapMensualite">~8 800 FCFA</span>
+                </div>
+
+                <div class="checkbox-container">
+                    <input type="checkbox" id="certifyCheckbox" required>
+                    <label for="certifyCheckbox">Je certifie que les informations fournies sont exactes et conformes à la réalité.</label>
+                </div>
+
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-outline" onclick="prevStep()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                        Modifier
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Soumettre la demande</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    let currentStep = 1;
+
+    // DOM Elements
+    const montantSlider = document.getElementById('montantSlider');
+    const montantValue = document.getElementById('montantValue');
+    const hiddenMontant = document.getElementById('hiddenMontant');
+    const hiddenDuree = document.getElementById('hiddenDuree');
+    const objetSelect = document.getElementById('objetCredit');
+    const certifyCheckbox = document.getElementById('certifyCheckbox');
+    const submitBtn = document.getElementById('submitBtn');
+    const recapMontant = document.getElementById('recapMontant');
+    const recapDuree = document.getElementById('recapDuree');
+    const recapObjet = document.getElementById('recapObjet');
+    const recapMensualite = document.getElementById('recapMensualite');
+    const fileInput = document.getElementById('pieceJustificative');
+    const fileNameSpan = document.getElementById('fileName');
+    const uploadZone = document.getElementById('uploadZone');
+
+    // Helper functions
+    function formatNumber(value) {
+        return Number(value).toLocaleString('fr-FR');
+    }
+
+    function calculerMensualite(montant, dureeMois, tauxAnnuel = 0.12) {
+        const tauxMensuel = tauxAnnuel / 12;
+        if (tauxMensuel > 0 && dureeMois > 0) {
+            const mensualite = montant * (tauxMensuel * Math.pow(1 + tauxMensuel, dureeMois)) / (Math.pow(1 + tauxMensuel, dureeMois) - 1);
+            return Math.round(mensualite);
+        }
+        return dureeMois > 0 ? Math.round(montant / dureeMois) : 0;
+    }
+
+    function getSelectedDuration() {
+        const selected = document.querySelector('.duration-pill.selected');
+        return selected ? parseInt(selected.dataset.d) : 6;
+    }
+
+    function updateAll() {
+        const montant = parseInt(montantSlider.value) || 0;
+        const duree = getSelectedDuration();
+        const mensualite = calculerMensualite(montant, duree);
+        const objet = objetSelect.value || '-';
+
+        montantValue.textContent = formatNumber(montant);
+        hiddenMontant.value = montant;
+        hiddenDuree.value = duree;
+        recapMontant.textContent = formatNumber(montant) + ' FCFA';
+        recapDuree.textContent = duree + ' mois';
+        recapObjet.textContent = objet;
+        recapMensualite.textContent = '~' + formatNumber(mensualite) + ' FCFA';
+    }
+
+    // Step navigation
+    function showStep(step) {
+        document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+        document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+        document.getElementById('step3').style.display = step === 3 ? 'block' : 'none';
+
+        for (let i = 1; i <= 3; i++) {
+            const indicator = document.getElementById(`step${i}Indicator`);
+            indicator.classList.remove('active', 'completed');
+            if (i < step) indicator.classList.add('completed');
+            if (i === step) indicator.classList.add('active');
+        }
+
+        currentStep = step;
+        updateAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function validateStep1() {
+        const isValid = objetSelect.value !== '';
+        document.getElementById('objetError').style.display = isValid ? 'none' : 'block';
+        objetSelect.classList.toggle('is-invalid', !isValid);
+        return isValid;
+    }
+
+    function validateStep2() {
+        const hasFile = fileInput.files && fileInput.files.length > 0;
+        document.getElementById('fileError').style.display = hasFile ? 'none' : 'block';
+        if (hasFile && fileInput.files[0].size > 5 * 1024 * 1024) {
+            document.getElementById('fileError').style.display = 'block';
+            document.getElementById('fileError').textContent = 'Le fichier ne doit pas dépasser 5 Mo';
+            return false;
+        }
+        return hasFile;
+    }
+
+    function nextStep() {
+        if (currentStep === 1 && !validateStep1()) return;
+        if (currentStep === 2 && !validateStep2()) return;
+        if (currentStep < 3) showStep(currentStep + 1);
+    }
+
+    function prevStep() {
+        if (currentStep > 1) showStep(currentStep - 1);
+    }
+
+    // Event Listeners
+    montantSlider.addEventListener('input', updateAll);
+
+    document.querySelectorAll('.duration-pill').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.duration-pill').forEach(b => b.classList.remove('selected'));
+            this.classList.add('selected');
+            updateAll();
+        });
+    });
+
+    objetSelect.addEventListener('change', function() {
+        document.getElementById('objetError').style.display = 'none';
+        objetSelect.classList.remove('is-invalid');
+        updateAll();
+    });
+
+    certifyCheckbox.addEventListener('change', function() {
+        submitBtn.disabled = !certifyCheckbox.checked;
+    });
+
+    // File upload handling
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            if (file.size <= 5 * 1024 * 1024) {
+                fileNameSpan.textContent = 'Document ajouté : ' + file.name;
+                document.getElementById('fileError').style.display = 'none';
+            } else {
+                fileNameSpan.textContent = '';
+                document.getElementById('fileError').style.display = 'block';
+                document.getElementById('fileError').textContent = 'Le fichier ne doit pas dépasser 5 Mo';
+            }
+        } else {
+            fileNameSpan.textContent = '';
+        }
+    });
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        }
+    });
+
+    // Form submission
+    document.getElementById('creditForm').addEventListener('submit', function(e) {
+        if (!objetSelect.value) {
+            e.preventDefault();
+            showStep(1);
+            validateStep1();
+            return;
+        }
+        if (!fileInput.files || !fileInput.files[0]) {
+            e.preventDefault();
+            showStep(2);
+            validateStep2();
+            return;
+        }
+        if (!certifyCheckbox.checked) {
+            e.preventDefault();
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Envoi en cours...';
+    });
+
+    // Initialize
+    updateAll();
+</script>
+{% endblock %}

@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+
+{% block title %}Espace Agent - COFINANCE CI{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    /* Agent Main Content */
+    .agent-main {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        padding: 24px;
+    }
+
+    .agent-header {
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .agent-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 4px;
+    }
+
+    .agent-subtitle {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    /* KPIs Grid */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .kpi-card {
+        background: var(--bg);
+        border-radius: 16px;
+        padding: 16px 20px;
+        transition: all 0.2s ease;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .kpi-icon.primary { background: #EFF8FF; color: #2E90FA; }
+    .kpi-icon.success { background: #ECFDF3; color: #12B76A; }
+    .kpi-icon.warning { background: #FFFAEB; color: #F79009; }
+    .kpi-icon.danger { background: #FEF3F2; color: #F04438; }
+
+    .kpi-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--navy);
+        line-height: 1.2;
+    }
+
+    .kpi-label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-container {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        padding: 14px 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        background: var(--bg);
+    }
+
+    .data-table td {
+        padding: 12px 16px;
+        font-size: 13px;
+        color: var(--navy);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+        background: var(--bg);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 40px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-soumise { background: #FFFAEB; color: #F79009; }
+    .status-en_analyse { background: #EFF8FF; color: #2E90FA; }
+    .status-approuvee { background: #ECFDF3; color: #12B76A; }
+    .status-rejetee { background: #FEF3F2; color: #F04438; }
+    .status-decaissee { background: #ECFDF3; color: #12B76A; }
+    .status-active { background: #ECFDF3; color: #12B76A; }
+    .status-payee { background: #ECFDF3; color: #12B76A; }
+    .status-en_attente { background: #FFFAEB; color: #F79009; }
+
+    /* Action Buttons */
+    .action-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    /* Filters */
+    .filters-bar {
+        display: flex;
+        gap: 16px;
+        padding: 16px 20px;
+        background: var(--bg);
+        border-radius: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .filter-group label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .filter-group input, .filter-group select {
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 13px;
+        background: white;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+    }
+
+    /* Toast */
+    .notification-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: white;
+        border-left: 4px solid var(--green);
+        border-radius: 12px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        animation: slideInRight 0.3s ease;
+        cursor: pointer;
+    }
+
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Demandes cards */
+    .demande-card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    .demande-header {
+        padding: 16px 20px;
+        background: var(--bg);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .demande-body {
+        padding: 16px 20px;
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .demande-actions {
+        padding: 12px 20px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .demande-client {
+        font-weight: 800;
+        color: var(--navy);
+        font-size: 15px;
+    }
+
+    .demande-montant {
+        font-weight: 800;
+        color: var(--green);
+        font-size: 16px;
+    }
+
+    .demande-details {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 16px 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    .close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--muted);
+    }
+
+    .badge-retard {
+        background: #FEF3F2;
+        color: #F04438;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .document-link {
+        text-decoration: none;
+        font-size: 12px;
+        color: #2E90FA;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="agent-main">
+    <div class="agent-header">
+        <div class="agent-title">{{ page_title|default:"Espace Agent" }}</div>
+        <div class="agent-subtitle">{{ page_subtitle|default:"Gérez les demandes, remboursements et clients" }}</div>
+    </div>
+
+    {% block agent_content %}{% endblock %}
+</div>
+
+<script>
+    function getCSRFToken() {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === ('csrftoken' + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function showToast(message, type) {
+        const existing = document.querySelector('.notification-toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'notification-toast';
+        toast.innerHTML = '<span>' + message + '</span>';
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    function updateBadges() {
+        var role = '{{ user.role }}';
+        if (role !== 'agent') return;
+        
+        fetch('/api/agent/stats/')
+            .then(function(response) { 
+                if (!response.ok) throw new Error('Erreur API');
+                return response.json(); 
+            })
+            .then(function(data) {
+                var demandesBadge = document.getElementById('demandesBadge');
+                var remboursementsBadge = document.getElementById('remboursementsBadge');
+                var messagesBadge = document.getElementById('messagesBadge');
+
+                if (demandesBadge && data.demandes_attente !== undefined) {
+                    var count = data.demandes_attente;
+                    demandesBadge.textContent = count;
+                    demandesBadge.style.display = count > 0 ? 'inline-block' : 'none';
+                }
+                if (remboursementsBadge && data.echeances_impayees !== undefined) {
+                    var count2 = data.echeances_impayees;
+                    remboursementsBadge.textContent = count2;
+                    remboursementsBadge.style.display = count2 > 0 ? 'inline-block' : 'none';
+                }
+                if (messagesBadge && data.messages_non_lus !== undefined) {
+                    var count3 = data.messages_non_lus;
+                    messagesBadge.textContent = count3;
+                    messagesBadge.style.display = count3 > 0 ? 'inline-block' : 'none';
+                }
+            })
+            .catch(function(error) { console.error('Erreur chargement badges:', error); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateBadges();
+        setInterval(updateBadges, 30000);
+    });
+</script>
+{% endblock %}

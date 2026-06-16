@@ -1,0 +1,320 @@
+{% extends 'base_agent.html' %}
+{% load static %}
+
+{% block title %}Clients - COFINANCE CI{% endblock %}
+{% block page_title %}Clients{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+    .stat-box {
+        flex: 1;
+        min-width: 180px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 20px;
+        transition: all 0.2s ease;
+    }
+    .stat-box:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+    .stat-box-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .stat-box-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--primary-soft);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--primary);
+    }
+    .stat-box-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.2;
+    }
+    .stat-box-label {
+        font-size: 13px;
+        color: var(--text-light);
+        margin-top: 6px;
+    }
+    .toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .search-box {
+        flex: 2;
+        min-width: 220px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 8px 14px;
+    }
+    .search-box i {
+        color: var(--text-light);
+        font-size: 16px;
+    }
+    .search-box input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+    }
+    .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .filter-select {
+        padding: 8px 14px;
+        background: var(--gray-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        color: var(--text);
+        cursor: pointer;
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+    }
+    .table-container {
+        overflow-x: auto;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        background: var(--card);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+    .data-table th {
+        padding: 14px 18px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-light);
+        border-bottom: 1px solid var(--border);
+        background: var(--gray-50);
+    }
+    .data-table td {
+        padding: 14px 18px;
+        font-size: 13px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+    }
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+    .data-table tr:hover td {
+        background: var(--gray-50);
+    }
+    .client-avatar {
+        width: 36px;
+        height: 36px;
+        background: var(--primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: white;
+    }
+    .btn-outline {
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        font-size: 12px;
+        font-weight: 600;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .action-group {
+        display: flex;
+        gap: 8px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 50px 24px;
+        color: var(--text-light);
+    }
+</style>
+{% endblock %}
+
+{% block agent_content %}
+<div class="stats-row">
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-users"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.total_clients|default:0 }}</div>
+        <div class="stat-box-label">Total clients</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-credit-card"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.clients_actifs|default:0 }}</div>
+        <div class="stat-box-label">Clients actifs</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-calendar"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.nouveaux_mois|default:0 }}</div>
+        <div class="stat-box-label">Nouveaux ce mois</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-box-header">
+            <div class="stat-box-icon"><i class="ti ti-building"></i></div>
+        </div>
+        <div class="stat-box-value">{{ stats.total_regions|default:0 }}</div>
+        <div class="stat-box-label">Régions couvertes</div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" id="searchClient" placeholder="Nom, email ou téléphone...">
+    </div>
+    <div class="filters">
+        <select id="regionFilter" class="filter-select">
+            <option value="">Toutes les régions</option>
+            {% for region in regions %}
+            <option value="{{ region }}">{{ region }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn-primary" onclick="filtrerClients()">
+            <i class="ti ti-filter"></i> Filtrer
+        </button>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Région</th>
+                <th>Inscription</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+            <tr data-region="{{ client.region|default:'Abidjan' }}" data-name="{{ client.first_name }} {{ client.last_name }}" data-email="{{ client.email }}" data-phone="{{ client.telephone }}">
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="client-avatar">
+                            {{ client.first_name|first|upper }}{{ client.last_name|first|upper }}
+                        </div>
+                        <strong>{{ client.first_name }} {{ client.last_name }}</strong>
+                    </div>
+                </td>
+                <td>{{ client.email }}</td>
+                <td>{{ client.telephone|default:"-" }}</td>
+                <td><span class="status-badge status-paid">{{ client.region|default:"Abidjan" }}</span></td>
+                <td>{{ client.date_joined|date:"d/m/Y" }}</td>
+                <td>
+                    <div class="action-group">
+                        <a href="{% url 'chat_support' %}" class="btn-outline"><i class="ti ti-message"></i> Contacter</a>
+                        <button class="btn-outline" onclick="voirHistorique({{ client.id }})"><i class="ti ti-history"></i> Historique</button>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty-state">Aucun client trouvé</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filtrerClients() {
+    var search = document.getElementById('searchClient').value.toLowerCase();
+    var region = document.getElementById('regionFilter').value;
+    document.querySelectorAll('.data-table tbody tr').forEach(function(row) {
+        if (row.querySelector('.empty-state')) return;
+        var show = true;
+        var name = row.getAttribute('data-name');
+        var email = row.getAttribute('data-email');
+        var phone = row.getAttribute('data-phone');
+        var rowRegion = row.getAttribute('data-region');
+        if (name) name = name.toLowerCase();
+        if (email) email = email.toLowerCase();
+        if (phone) phone = phone.toLowerCase();
+        var matchSearch = true;
+        if (search) {
+            matchSearch = (name && name.indexOf(search) !== -1) ||
+                          (email && email.indexOf(search) !== -1) ||
+                          (phone && phone.indexOf(search) !== -1);
+        }
+        if (search && !matchSearch) show = false;
+        if (region && rowRegion !== region) show = false;
+        row.style.display = show ? '' : 'none';
+    });
+}
+function voirHistorique(clientId) {
+    window.location.href = '/credits/agent/clients/' + clientId + '/historique/';
+}
+document.getElementById('searchClient').addEventListener('keyup', filtrerClients);
+document.getElementById('regionFilter').addEventListener('change', filtrerClients);
+</script>
+{% endblock %}

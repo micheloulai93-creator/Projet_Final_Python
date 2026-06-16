@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+
+{% block title %}Enregistrer un paiement{% endblock %}
+{% block page_title %}Encaissement d'échéance{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #3B82F6;
+        --primary-dark: #2563EB;
+        --primary-light: #60A5FA;
+        --primary-soft: #EFF6FF;
+        --success: #10B981;
+        --success-soft: #ECFDF5;
+        --warning: #F59E0B;
+        --warning-soft: #FFFBEB;
+        --danger: #EF4444;
+        --danger-soft: #FEF2F2;
+        --gray-50: #F9FAFB;
+        --gray-100: #F3F4F6;
+        --gray-200: #E5E7EB;
+        --gray-300: #D1D5DB;
+        --gray-400: #9CA3AF;
+        --gray-500: #6B7280;
+        --gray-600: #4B5563;
+        --gray-700: #374151;
+        --gray-800: #1F2937;
+        --white: #FFFFFF;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+
+    .paiement-card {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    /* En-tête */
+    .page-header {
+        margin-bottom: 24px;
+    }
+    .page-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--gray-800);
+        letter-spacing: -0.3px;
+        margin-bottom: 6px;
+    }
+    .page-subtitle {
+        font-size: 14px;
+        color: var(--gray-500);
+    }
+
+    /* Carte d'information */
+    .info-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow-sm);
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        font-size: 13px;
+        color: var(--gray-500);
+    }
+    .info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        text-align: right;
+    }
+
+    /* Montant */
+    .montant-box {
+        text-align: center;
+        padding: 28px 20px;
+        background: linear-gradient(135deg, var(--primary-soft) 0%, var(--white) 100%);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        margin-bottom: 20px;
+    }
+    .montant-value {
+        font-size: 42px;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1.1;
+    }
+    .montant-sub {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--gray-500);
+    }
+
+    /* Alert */
+    .alert-warning {
+        background: var(--warning-soft);
+        border-left: 4px solid var(--warning);
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .alert-warning svg {
+        color: var(--warning);
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    .alert-warning strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--warning);
+        margin-bottom: 2px;
+    }
+    .alert-warning span {
+        font-size: 12px;
+        color: #92400E;
+    }
+
+    /* Payment Status */
+    .payment-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 40px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    .payment-status.ok {
+        background: var(--success-soft);
+        color: var(--success);
+    }
+    .payment-status.warning {
+        background: var(--warning-soft);
+        color: var(--warning);
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .summary-chip {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+    }
+    .summary-chip .label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .summary-chip .value {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--gray-700);
+    }
+
+    /* Form */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 8px;
+    }
+    .form-label svg {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 6px;
+        color: var(--primary);
+    }
+    .form-select,
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        color: var(--gray-700);
+        background: var(--white);
+        transition: all 0.2s ease;
+    }
+    .form-select:focus,
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .form-select.is-invalid,
+    .form-input.is-invalid {
+        border-color: var(--danger);
+    }
+    .form-hint {
+        font-size: 11px;
+        color: var(--gray-500);
+        margin-top: 6px;
+    }
+    .form-error {
+        font-size: 12px;
+        color: var(--danger);
+        margin-top: 6px;
+        display: none;
+    }
+
+    /* Buttons */
+    .btn-group {
+        margin-top: 28px;
+    }
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        width: 100%;
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--gray-200);
+        color: var(--gray-600);
+        width: auto;
+    }
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    .text-center {
+        text-align: center;
+        margin-top: 16px;
+    }
+
+    .loading {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+    .btn-spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        display: inline-block;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+        .info-value {
+            text-align: left;
+        }
+        .montant-value {
+            font-size: 32px;
+        }
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+        .btn {
+            width: 100%;
+        }
+        .info-card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="paiement-card">
+    <div class="page-header">
+        <div class="page-title">Enregistrer un paiement</div>
+        <div class="page-subtitle">Validez l'encaissement de l'échéance du client</div>
+    </div>
+
+    <!-- Informations client -->
+    <div class="info-card">
+        <div class="info-row">
+            <span class="info-label">Client</span>
+            <span class="info-value">{{ echeance.demande.client.first_name }} {{ echeance.demande.client.last_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ echeance.demande.client.email }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Numéro de crédit</span>
+            <span class="info-value">#{{ echeance.demande.id }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Échéance</span>
+            <span class="info-value">{{ echeance.numero }} / {{ echeance.demande.duree_mois }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Date d'échéance</span>
+            <span class="info-value">{{ echeance.date_echeance|date:"d/m/Y" }}</span>
+        </div>
+    </div>
+
+    <!-- Alerte retard -->
+    {% if echeance.date_echeance < today %}
+    <div class="alert-warning">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div>
+            <strong>Paiement en retard</strong>
+            <span>Cette échéance est dépassée depuis le {{ echeance.date_echeance|date:"d/m/Y" }}. Des pénalités peuvent s'appliquer.</span>
+        </div>
+    </div>
+    {% else %}
+    <div class="payment-status ok">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Échéance à jour
+    </div>
+    {% endif %}
+
+    <!-- Montant -->
+    <div class="montant-box">
+        <div class="montant-value">{{ echeance.montant_du|floatformat:0 }} FCFA</div>
+        <div class="montant-sub">Montant à payer</div>
+    </div>
+
+    <!-- Résumé -->
+    <div class="summary-grid">
+        <div class="summary-chip">
+            <span class="label">Statut</span>
+            <span class="value">
+                {% if echeance.date_echeance < today %}En retard{% else %}À jour{% endif %}
+            </span>
+        </div>
+        <div class="summary-chip">
+            <span class="label">Échéance</span>
+            <span class="value">#{{ echeance.numero }}</span>
+        </div>
+    </div>
+
+    <!-- Formulaire -->
+    <form method="post" id="paiementForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label" for="mode_paiement">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="4" width="22" height="16" rx="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+                Moyen de paiement
+            </label>
+            <select name="mode_paiement" id="mode_paiement" class="form-select" required>
+                <option value="">Sélectionner</option>
+                <option value="orange_money">Orange Money</option>
+                <option value="wave">Wave</option>
+                <option value="mtn_momo">MTN MoMo</option>
+                <option value="especes">Espèces</option>
+            </select>
+            <div class="form-error" id="modeError">Veuillez sélectionner un moyen de paiement.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="montant_recu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                Montant reçu
+            </label>
+            <input type="number" name="montant_recu" id="montant_recu" class="form-input" value="{{ echeance.montant_du|floatformat:0 }}" step="100" min="0" required>
+            <div class="form-hint">Saisir le montant réellement perçu, pénalités incluses si nécessaire.</div>
+            <div class="form-error" id="montantError">Le montant doit être valide et supérieur à 0.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="reference">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4v16h16V4H4z"/>
+                    <line x1="8" y1="9" x2="16" y2="9"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="12" y2="17"/>
+                </svg>
+                Référence de transaction
+            </label>
+            <input type="text" name="reference" id="reference" class="form-input" placeholder="Ex: OM123456789" maxlength="50">
+            <div class="form-hint">Optionnel, mais recommandé pour le suivi.</div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span id="submitText">Confirmer l'encaissement</span>
+            </button>
+        </div>
+    </form>
+
+    <div class="text-center">
+        <a href="{% url 'dashboard_agent' %}" class="btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Retour au tableau de bord
+        </a>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('paiementForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const modePaiement = document.getElementById('mode_paiement');
+    const montantRecu = document.getElementById('montant_recu');
+    const modeError = document.getElementById('modeError');
+    const montantError = document.getElementById('montantError');
+
+    function setFieldState(field, errorEl, isValid) {
+        if (isValid) {
+            field.classList.remove('is-invalid');
+            errorEl.style.display = 'none';
+        } else {
+            field.classList.add('is-invalid');
+            errorEl.style.display = 'block';
+        }
+    }
+
+    function validateForm() {
+        let isValid = true;
+
+        // Mode paiement
+        if (!modePaiement.value) {
+            setFieldState(modePaiement, modeError, false);
+            isValid = false;
+        } else {
+            setFieldState(modePaiement, modeError, true);
+        }
+
+        // Montant
+        const montant = Number(montantRecu.value);
+        if (!montant || montant <= 0) {
+            setFieldState(montantRecu, montantError, false);
+            isValid = false;
+        } else {
+            setFieldState(montantRecu, montantError, true);
+        }
+
+        return isValid;
+    }
+
+    modePaiement.addEventListener('change', validateForm);
+    montantRecu.addEventListener('input', validateForm);
+
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            return;
+        }
+
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        submitText.innerHTML = '<span class="btn-spinner"></span> Traitement en cours...';
+    });
+</script>
+{% endblock %}

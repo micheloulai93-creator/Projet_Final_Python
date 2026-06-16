@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>COFINANCE CI — {% block title %}Plateforme{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    {% load static %}
+    <style>
+        /* ==================== VARIABLES ==================== */
+        :root {
+            --primary: #2D6A4F;
+            --primary-dark: #1E4A36;
+            --primary-light: #40916C;
+            --primary-soft: #D8F3DC;
+            --primary-glow: rgba(45, 106, 79, 0.08);
+            
+            --secondary: #7B6C9E;
+            --secondary-light: #9B8BB5;
+            --secondary-soft: #F0EBF8;
+            
+            --accent: #E9B35F;
+            --accent-light: #F0C47A;
+            --accent-soft: #FEF8E8;
+            
+            --success: #52B788;
+            --success-light: #74C69D;
+            --success-soft: #E8F5ED;
+            
+            --warning: #F4A261;
+            --warning-light: #F6B17A;
+            --warning-soft: #FEF4EA;
+            
+            --danger: #E76F51;
+            --danger-light: #EB8A6B;
+            --danger-soft: #FEF0EC;
+            
+            --info: #6C9EBF;
+            --info-light: #89B2CF;
+            --info-soft: #EEF4F8;
+            
+            --white: #FFFFFF;
+            --gray-25: #FCFDFD;
+            --gray-50: #F8FAF9;
+            --gray-100: #F0F3F1;
+            --gray-200: #E5E9E6;
+            --gray-300: #D1D8D4;
+            --gray-400: #9CA8A2;
+            --gray-500: #6B7A72;
+            --gray-600: #4A5A52;
+            --gray-700: #2D3A34;
+            --gray-800: #1A2420;
+            --gray-900: #0D1411;
+            
+            --bg: #F5F7F6;
+            --card: #FFFFFF;
+            --border: #E8EDEA;
+            --text: #2D3A34;
+            --text-light: #6B7A72;
+            
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.06);
+            --shadow-xl: 0 16px 32px rgba(0,0,0,0.06);
+            
+            --sidebar-w: 260px;
+            --sidebar-w-collapsed: 72px;
+            --topbar-h: 64px;
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            --radius-2xl: 24px;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark-mode {
+            --bg: #1A2420;
+            --card: #24312A;
+            --border: #3A4D42;
+            --text: #EDF2EF;
+            --text-light: #B8C5BD;
+            --gray-50: #24312A;
+            --gray-100: #2D3D34;
+            --gray-200: #3A4D42;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+            transition: var(--transition);
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            z-index: 200;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 4px;
+        }
+
+        /* Mode plié */
+        .sidebar.collapsed {
+            width: var(--sidebar-w-collapsed);
+        }
+        .sidebar.collapsed .sidebar-brand-text,
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .footer-text,
+        .sidebar.collapsed .nav-section-title {
+            display: none;
+            opacity: 0;
+        }
+        .sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 20px 0;
+        }
+        .sidebar.collapsed .logo-icon {
+            margin: 0;
+        }
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px 0;
+            gap: 0;
+        }
+        .sidebar.collapsed .nav-icon {
+            margin: 0;
+        }
+        .sidebar.collapsed .footer-info {
+            justify-content: center;
+        }
+        .sidebar.collapsed .footer-info span {
+            display: none;
+        }
+        .sidebar.collapsed .logout-link span {
+            display: none;
+        }
+        .sidebar.collapsed .logout-link {
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        /* Toggle button */
+        .sidebar-toggle {
+            position: absolute;
+            top: 20px;
+            right: -12px;
+            width: 24px;
+            height: 24px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 210;
+            color: var(--gray-500);
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+        body.dark-mode .sidebar-toggle {
+            background: var(--card);
+        }
+        .sidebar-toggle:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .sidebar.collapsed .sidebar-toggle i {
+            transform: rotate(180deg);
+        }
+
+        /* Brand */
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sidebar-brand-text {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .sidebar-brand-sub {
+            font-size: 9px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 12px;
+        }
+        .nav-section {
+            margin-bottom: 24px;
+        }
+        .nav-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-bottom: 2px;
+        }
+        .nav-link:hover {
+            background: var(--gray-50);
+            color: var(--text);
+        }
+        .nav-link.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .nav-link.active .nav-icon {
+            color: var(--primary);
+        }
+        .nav-icon {
+            width: 24px;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .nav-label {
+            flex: 1;
+        }
+        .nav-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 20px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .nav-badge.warning {
+            background: var(--warning);
+        }
+        .nav-badge.danger {
+            background: var(--danger);
+        }
+
+        /* Footer */
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+        .logout-link:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-w);
+            right: 0;
+            height: var(--topbar-h);
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+            transition: var(--transition);
+        }
+        body.dark-mode .topbar {
+            background: var(--card);
+        }
+        .sidebar.collapsed ~ .topbar {
+            left: var(--sidebar-w-collapsed);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .menu-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--card);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+        }
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+        .breadcrumb-item {
+            color: var(--text-light);
+        }
+        .breadcrumb-sep {
+            color: var(--gray-300);
+        }
+        .breadcrumb-current {
+            color: var(--text);
+            font-weight: 600;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .region-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--gray-50);
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .icon-btn {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        body.dark-mode .icon-btn {
+            background: var(--card);
+        }
+        .icon-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            padding-top: var(--topbar-h);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+        .sidebar.collapsed ~ .main-content {
+            margin-left: var(--sidebar-w-collapsed);
+        }
+        .content-wrapper {
+            padding: 28px 32px;
+            max-width: 1400px;
+        }
+
+        /* Mobile overlay */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ==================== COMPOSANTS ==================== */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            transition: var(--transition);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        /* Dark mode toggle */
+        .dark-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+        body.dark-mode .dark-toggle {
+            background: var(--card);
+        }
+        .dark-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Toast */
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--gray-800);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-message.success { background: var(--success); }
+        .toast-message.error { background: var(--danger); }
+        .toast-message.info { background: var(--info); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .topbar, .main-content {
+                left: 0;
+                margin-left: 0;
+            }
+            .sidebar.collapsed ~ .topbar,
+            .sidebar.collapsed ~ .main-content {
+                left: 0;
+                margin-left: 0;
+            }
+            .mobile-overlay.active {
+                display: block;
+            }
+            .content-wrapper {
+                padding: 20px;
+            }
+        }
+        @media (max-width: 640px) {
+            .content-wrapper {
+                padding: 16px;
+            }
+            .region-chip span {
+                display: none;
+            }
+            .breadcrumb {
+                display: none;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-toggle" id="sidebarToggle">
+        <i class="ti ti-chevron-left"></i>
+    </div>
+
+    <div class="sidebar-brand">
+        <div class="logo-icon">
+            <i class="ti ti-shield-check"></i>
+        </div>
+        <div class="sidebar-brand-text">
+            COFINANCE CI
+            <div class="sidebar-brand-sub">Microfinance & Assurance Mobile</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        {% if user.role == 'client' %}
+        <div class="nav-section">
+            <div class="nav-section-title">Menu principal</div>
+            <a href="{% url 'dashboard_client' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard_client' %}active{% endif %}">
+                <i class="nav-icon ti ti-layout-dashboard"></i>
+                <span class="nav-label">Tableau de bord</span>
+            </a>
+            <a href="{% url 'demande_credit' %}" class="nav-link {% if request.resolver_match.url_name == 'demande_credit' %}active{% endif %}">
+                <i class="nav-icon ti ti-credit-card"></i>
+                <span class="nav-label">Demande de crédit</span>
+            </a>
+            <a href="{% url 'mes_assurances' %}" class="nav-link {% if request.resolver_match.url_name == 'mes_assurances' %}active{% endif %}">
+                <i class="nav-icon ti ti-shield"></i>
+                <span class="nav-label">Mes assurances</span>
+            </a>
+            <a href="{% url 'historique_paiements' %}" class="nav-link {% if request.resolver_match.url_name == 'historique_paiements' %}active{% endif %}">
+                <i class="nav-icon ti ti-receipt"></i>
+                <span class="nav-label">Remboursements</span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Compte</div>
+            <a href="{% url 'notifications' %}" class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+                <i class="nav-icon ti ti-bell"></i>
+                <span class="nav-label">Notifications</span>
+                {% if notifications_count %}<span class="nav-badge">{{ notifications_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'profil' %}" class="nav-link {% if request.resolver_match.url_name == 'profil' %}active{% endif %}">
+                <i class="nav-icon ti ti-user"></i>
+                <span class="nav-label">Mon profil</span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Assistance</div>
+            <a href="{% url 'chat_support' %}" class="nav-link {% if request.resolver_match.url_name == 'chat_support' %}active{% endif %}">
+                <i class="nav-icon ti ti-message-circle"></i>
+                <span class="nav-label">Support client</span>
+            </a>
+        </div>
+
+        {% elif user.role == 'agent' %}
+        <div class="nav-section">
+            <div class="nav-section-title">Espace agent</div>
+            <a href="{% url 'agent_dashboard' %}" class="nav-link {% if active_tab == 'dashboard' %}active{% endif %}">
+                <i class="nav-icon ti ti-layout-dashboard"></i>
+                <span class="nav-label">Tableau de bord</span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Gestion</div>
+            <a href="{% url 'agent_demandes' %}" class="nav-link {% if active_tab == 'demandes' %}active{% endif %}">
+                <i class="nav-icon ti ti-files"></i>
+                <span class="nav-label">Demandes</span>
+                <span class="nav-badge warning" id="demandesBadge" style="display: none;">0</span>
+            </a>
+            <a href="{% url 'agent_remboursements' %}" class="nav-link {% if active_tab == 'remboursements' %}active{% endif %}">
+                <i class="nav-icon ti ti-wallet"></i>
+                <span class="nav-label">Remboursements</span>
+                <span class="nav-badge warning" id="remboursementsBadge" style="display: none;">0</span>
+            </a>
+            <a href="{% url 'agent_assurances' %}" class="nav-link {% if active_tab == 'assurances' %}active{% endif %}">
+                <i class="nav-icon ti ti-shield"></i>
+                <span class="nav-label">Assurances</span>
+            </a>
+            <a href="{% url 'agent_clients' %}" class="nav-link {% if active_tab == 'clients' %}active{% endif %}">
+                <i class="nav-icon ti ti-users"></i>
+                <span class="nav-label">Clients</span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Support</div>
+            <a href="{% url 'chat_support' %}" class="nav-link {% if active_tab == 'chat' %}active{% endif %}">
+                <i class="nav-icon ti ti-message-circle"></i>
+                <span class="nav-label">Conversations</span>
+                <span class="nav-badge danger" id="messagesBadge" style="display: none;">0</span>
+            </a>
+        </div>
+
+        {% elif user.role == 'admin' %}
+        <div class="nav-section">
+            <div class="nav-section-title">Administration</div>
+            <a href="{% url 'dashboard_admin' %}" class="nav-link">
+                <i class="nav-icon ti ti-chart-pie"></i>
+                <span class="nav-label">Dashboard admin</span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Support</div>
+            <a href="{% url 'chat_support' %}" class="nav-link">
+                <i class="nav-icon ti ti-message-circle"></i>
+                <span class="nav-label">Support client</span>
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="footer-info">
+            <i class="ti ti-map-pin"></i>
+            <span>Côte d'Ivoire</span>
+            <i class="ti ti-currency-franc"></i>
+            <span>XOF</span>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-link">
+            <i class="ti ti-logout"></i>
+            <span>Déconnexion</span>
+        </a>
+    </div>
+</aside>
+
+<div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="menu-toggle" id="mobileMenuToggle" onclick="toggleMobileSidebar()">
+            <i class="ti ti-menu-2"></i>
+        </button>
+        <div class="breadcrumb">
+            <span class="breadcrumb-item">COFINANCE CI</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{% block page_title %}Tableau de bord{% endblock %}</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <div class="region-chip">
+            <i class="ti ti-currency-franc"></i>
+            <span>XOF</span>
+        </div>
+        <a href="{% url 'notifications' %}" class="icon-btn">
+            <i class="ti ti-bell"></i>
+            {% if notifications_count %}<span class="notif-badge">{{ notifications_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'profil' %}" class="icon-btn">
+            <i class="ti ti-user-circle"></i>
+        </a>
+    </div>
+</header>
+
+<div class="main-content">
+    <div class="content-wrapper">
+        {% block content %}
+        <div class="card" style="text-align: center; padding: 80px 24px;">
+            <div style="width: 70px; height: 70px; background: var(--primary-soft); border-radius: 35px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                <i class="ti ti-shield-check" style="font-size: 36px; color: var(--primary);"></i>
+            </div>
+            <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 10px;">Bienvenue sur COFINANCE CI</h2>
+            <p style="color: var(--text-light);">Construire l'Avenir Ensemble — votre plateforme de microfinance et d'assurance mobile.</p>
+        </div>
+        {% endblock %}
+    </div>
+</div>
+
+<button class="dark-toggle" id="darkModeToggle" onclick="toggleDarkMode()">
+    <i class="ti ti-moon"></i>
+</button>
+
+<script>
+    // ==================== SIDEBAR PLIABLE ====================
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
+    sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    });
+
+    if (localStorage.getItem('sidebarCollapsed') === 'true' && window.innerWidth > 1024) {
+        sidebar.classList.add('collapsed');
+    }
+
+    // Mobile
+    function toggleMobileSidebar() {
+        sidebar.classList.toggle('mobile-open');
+        document.getElementById('mobileOverlay').classList.toggle('active');
+    }
+    function closeMobileSidebar() {
+        sidebar.classList.remove('mobile-open');
+        document.getElementById('mobileOverlay').classList.remove('active');
+    }
+
+    // ==================== MODE SOMBRE ====================
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDark);
+        const icon = document.querySelector('#darkModeToggle i');
+        if (icon) icon.className = isDark ? 'ti ti-sun' : 'ti ti-moon';
+    }
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        const icon = document.querySelector('#darkModeToggle i');
+        if (icon) icon.className = 'ti ti-sun';
+    }
+
+    // ==================== CSRF ====================
+    function getCSRFToken() {
+        const name = 'csrftoken=';
+        const cookie = document.cookie || '';
+        const found = cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name));
+        return found ? found.substring(name.length) : null;
+    }
+
+    // ==================== STATUT EN LIGNE ====================
+    async function updateOnlineStatus(isOnline) {
+        try {
+            const token = getCSRFToken();
+            await fetch('/api/auth/online-status/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...(token ? { 'X-CSRFToken': token } : {}) },
+                body: JSON.stringify({ is_online: isOnline }),
+                credentials: 'include'
+            });
+        } catch (err) { console.warn(err); }
+    }
+
+    // ==================== TOAST ====================
+    function showToast(message, type = 'info') {
+        const existing = document.querySelector('.toast-message');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = `toast-message ${type}`;
+        toast.innerHTML = `<i class="ti ti-${type === 'success' ? 'circle-check' : type === 'error' ? 'circle-x' : 'info-circle'}"></i><span>${message}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ==================== WEBSOCKET ====================
+    let notifWs = null;
+    let wsRetryCount = 0;
+    function connectNotificationWebSocket() {
+        if (notifWs && notifWs.readyState === WebSocket.OPEN) return;
+        const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        notifWs = new WebSocket(`${protocol}://${window.location.host}/ws/notifications/`);
+        notifWs.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                const role = '{{ user.role }}';
+                if (data.type === 'new_message_from_client' && role === 'agent') {
+                    showToast(`Nouveau message de ${data.client_name}`, 'info');
+                    updateAgentBadges();
+                }
+            } catch (e) { console.warn(e); }
+        };
+        notifWs.onclose = () => {
+            if (wsRetryCount < 5) {
+                wsRetryCount++;
+                setTimeout(connectNotificationWebSocket, 3000);
+            }
+        };
+    }
+
+    function updateAgentBadges() {
+        const role = '{{ user.role }}';
+        if (role !== 'agent') return;
+        fetch('/api/dashboard/agent/stats/')
+            .then(res => res.json())
+            .then(data => {
+                const db = document.getElementById('demandesBadge');
+                const rb = document.getElementById('remboursementsBadge');
+                const mb = document.getElementById('messagesBadge');
+                if (db && data.demandes_attente !== undefined) {
+                    db.textContent = data.demandes_attente;
+                    db.style.display = data.demandes_attente > 0 ? 'inline-block' : 'none';
+                }
+                if (rb && data.echeances_impayees !== undefined) {
+                    rb.textContent = data.echeances_impayees;
+                    rb.style.display = data.echeances_impayees > 0 ? 'inline-block' : 'none';
+                }
+                if (mb && data.messages_non_lus !== undefined) {
+                    mb.textContent = data.messages_non_lus;
+                    mb.style.display = data.messages_non_lus > 0 ? 'inline-block' : 'none';
+                }
+            })
+            .catch(err => console.error(err));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateOnlineStatus(true);
+        connectNotificationWebSocket();
+        updateAgentBadges();
+        setInterval(updateAgentBadges, 30000);
+    });
+    document.addEventListener('visibilitychange', () => updateOnlineStatus(!document.hidden));
+    window.addEventListener('beforeunload', () => updateOnlineStatus(false));
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
